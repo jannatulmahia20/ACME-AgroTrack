@@ -2,6 +2,7 @@
 import "./App.css";
 import { useState } from "react";
 
+import Dashboard from "./Dashboard";
 import Products from "./Products";
 import Customers from "./Customers";
 import SalesOrders from "./SalesOrders";
@@ -28,7 +29,6 @@ function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [showLanding, setShowLanding] = useState(true);
 
-  // Show landing page first
   if (showLanding) {
     return <Landing onEnter={() => setShowLanding(false)} />;
   }
@@ -50,7 +50,6 @@ function App() {
         <p className="menu-label">MAIN MENU</p>
 
         <nav>
-
           <a
             className={`nav-item ${activePage === "Dashboard" ? "active" : ""}`}
             onClick={() => setActivePage("Dashboard")}
@@ -106,7 +105,6 @@ function App() {
             <BarChart3 size={19} />
             Reports
           </a>
-
         </nav>
 
         {/* Sidebar Bottom */}
@@ -160,8 +158,11 @@ function App() {
         </header>
 
         {/* Dynamic Page Content */}
+        {activePage === "Dashboard" ? (
 
-        {activePage === "Products" ? (
+          <Dashboard onNavigate={setActivePage} />
+
+        ) : activePage === "Products" ? (
 
           <Products />
 
@@ -189,100 +190,9 @@ function App() {
 
           <Settings />
 
-        ) : activePage === "Dashboard" ? (
-
-          /* Dashboard */
-          <section className="dashboard-body">
-
-            <div className="page-heading">
-              <div>
-                <h1>Overview</h1>
-                <p>Monitor your business performance at a glance.</p>
-              </div>
-
-              <span className="date-label">November 2026</span>
-            </div>
-
-            {/* Statistics */}
-            <div className="stats-grid">
-
-              <div className="stat-card">
-                <span>Total Sales</span>
-                <h2>৳ 485,000</h2>
-                <small>+12.5% from last month</small>
-              </div>
-
-              <div className="stat-card">
-                <span>Total Orders</span>
-                <h2>248</h2>
-                <small>+8.2% from last month</small>
-              </div>
-
-              <div className="stat-card">
-                <span>Total Customers</span>
-                <h2>156</h2>
-                <small>+5 new customers</small>
-              </div>
-
-              <div className="stat-card">
-                <span>Products in Stock</span>
-                <h2>1,240</h2>
-                <small>Across all products</small>
-              </div>
-
-            </div>
-
-            {/* Dashboard Content */}
-            <div className="content-grid">
-
-              <div className="panel">
-                <h3>Sales Overview</h3>
-                <p>Your sales performance will appear here.</p>
-
-                <div className="chart-placeholder">
-                  <BarChart3 size={48} />
-                  <span>Sales analytics chart</span>
-                </div>
-              </div>
-
-              <div className="panel">
-                <h3>Recent Activity</h3>
-
-                <div className="activity-item">
-                  <span className="activity-dot"></span>
-                  <div>
-                    <strong>New order received</strong>
-                    <p>Order #ORD-1025</p>
-                  </div>
-                </div>
-
-                <div className="activity-item">
-                  <span className="activity-dot"></span>
-                  <div>
-                    <strong>New customer added</strong>
-                    <p>Customer registration</p>
-                  </div>
-                </div>
-
-                <div className="activity-item">
-                  <span className="activity-dot"></span>
-                  <div>
-                    <strong>Stock updated</strong>
-                    <p>Product inventory updated</p>
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
-
-          </section>
-
         ) : (
 
-          /* Placeholder for upcoming modules */
           <section className="dashboard-body">
-
             <div className="page-heading">
               <div>
                 <h1>{activePage}</h1>
@@ -296,7 +206,6 @@ function App() {
                 We will build this module in the upcoming development steps.
               </p>
             </div>
-
           </section>
 
         )}
