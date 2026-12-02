@@ -31,3 +31,26 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.product_id} - {self.name}"
+
+class Customer(models.Model):
+
+    CUSTOMER_TYPE_CHOICES = [
+        ('Distributor', 'Distributor'),
+        ('Dealer', 'Dealer'),
+        ('Retailer', 'Retailer'),
+    ]
+
+    customer_id = models.CharField(max_length=20, unique=True)
+    name = models.CharField(max_length=150)
+    customer_type = models.CharField(
+        max_length=20,
+        choices=CUSTOMER_TYPE_CHOICES
+    )
+    phone = models.CharField(max_length=20)
+    location = models.CharField(max_length=100)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.customer_id} - {self.name}"

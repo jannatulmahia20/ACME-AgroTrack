@@ -1,25 +1,27 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import {
   Package, Search, Plus, Pencil, Trash2, X,
   Boxes, CheckCircle2, AlertTriangle, Ban,
   Filter, Tag
 } from "lucide-react";
 
+const API_URL = "http://127.0.0.1:8000/api/products/";
+
 function Products() {
-  const [products, setProducts] = useState([
-    { id: "PRD-001", name: "ACME Crop Guard", category: "Insecticide", price: 1250, stock: 150 },
-    { id: "PRD-002", name: "ACME Green Shield", category: "Fungicide", price: 980, stock: 85 },
-    { id: "PRD-003", name: "ACME Root Power", category: "Fertilizer", price: 750, stock: 12 },
-    { id: "PRD-004", name: "ACME Pest Control", category: "Insecticide", price: 1100, stock: 0 },
-  ]);
+  const [products, setProducts] = useState([]);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const emptyForm = {
+    product_id: "",
     name: "",
     category: "Insecticide",
     price: "",
@@ -27,6 +29,26 @@ function Products() {
   };
 
   const [formData, setFormData] = useState(emptyForm);
+
+  // Fetch products from Django API
+  const loadProducts = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await axios.get(API_URL);
+      setProducts(response.data);
+    } catch (error) {
+      console.error("Error loading products:", error);
+      setError("Unable to load products. Please check that the backend server is running.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
 
   const getStatus = (stock) => {
     if (stock === 0) return "Out of Stock";
@@ -45,7 +67,7 @@ function Products() {
 
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
-      `${product.name} ${product.category} ${product.id}`
+      `${product.name} ${product.category} ${product.product_id}`
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
 
@@ -56,9 +78,17 @@ function Products() {
     return matchesSearch && matchesCategory;
   });
 
-  const inStock = products.filter((p) => getStatus(p.stock) === "In Stock").length;
-  const lowStock = products.filter((p) => getStatus(p.stock) === "Low Stock").length;
-  const outOfStock = products.filter((p) => getStatus(p.stock) === "Out of Stock").length;
+  const inStock = products.filter(
+    (p) => getStatus(p.stock) === "In Stock"
+  ).length;
+
+  const lowStock = products.filter(
+    (p) => getStatus(p.stock) === "Low Stock"
+  ).length;
+
+  const outOfStock = products.filter(
+    (p) => getStatus(p.stock) === "Out of Stock"
+  ).length;
 
   const openAddForm = () => {
     setEditingId(null);
@@ -72,68 +102,114 @@ function Products() {
     setFormData(emptyForm);
   };
 
-  const handleSubmit = (e) => {
+  // Convert Django validation errors into readable messages
+  const getErrorMessage = (error) => {
+    const data = error.response?.data;
+
+    if (!data) {
+      return "Something went wrong. Please check your connection and try again.";
+    }
+
+    if (typeof data === "string") {
+      return data;
+    }
+
+    return Object.entries(data)
+      .map(([field, messages]) => {
+        const message = Array.isArray(messages)
+          ? messages.join(", ")
+          : messages;
+
+        return `${field}: ${message}`;
+      })
+      .join("\n");
+  };
+
+  // Add or update product through Django API
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const price = Number(formData.price);
     const stock = Number(formData.stock);
 
     if (
+      !formData.product_id.trim() ||
       !formData.name.trim() ||
       !Number.isFinite(price) ||
       price <= 0 ||
       !Number.isInteger(stock) ||
       stock < 0
     ) {
-      alert("Please enter a valid product name, positive price and non-negative whole-number stock.");
+      alert("Please enter a valid Product ID, product name, positive price and non-negative whole-number stock.");
       return;
     }
 
-    if (editingId) {
-      setProducts((current) =>
-        current.map((product) =>
-          product.id === editingId
-            ? {
-                ...product,
-                ...formData,
-                name: formData.name.trim(),
-                price,
-                stock,
-              }
-            : product
-        )
-      );
-    } else {
-      const newProduct = {
-        id: `PRD-${Date.now()}`,
-        ...formData,
-        name: formData.name.trim(),
-        price,
-        stock,
-      };
+    const productData = {
+      product_id: formData.product_id.trim(),
+      name: formData.name.trim(),
+      category: formData.category,
+      price: price.toFixed(2),
+      stock: stock,
+    };
 
-      setProducts((current) => [...current, newProduct]);
+    try {
+      setError("");
+
+      if (editingId !== null) {
+        await axios.put(
+          `${API_URL}${editingId}/`,
+          productData
+        );
+
+        alert("Product updated successfully!");
+      } else {
+        await axios.post(API_URL, productData);
+
+        alert("Product added successfully!");
+      }
+
+      closeForm();
+      await loadProducts();
+
+    } catch (error) {
+      console.error("Error saving product:", error);
+      alert(getErrorMessage(error));
     }
-
-    closeForm();
   };
 
+  // Open edit form
   const handleEdit = (product) => {
     setEditingId(product.id);
+
     setFormData({
+      product_id: product.product_id,
       name: product.name,
       category: product.category,
       price: String(product.price),
       stock: String(product.stock),
     });
+
     setShowForm(true);
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
-      setProducts((current) =>
-        current.filter((product) => product.id !== id)
-      );
+  // Delete product through Django API
+  const handleDelete = async (id) => {
+    if (
+      window.confirm("Are you sure you want to delete this product?")
+    ) {
+      try {
+        setError("");
+
+        await axios.delete(`${API_URL}${id}/`);
+
+        alert("Product deleted successfully!");
+
+        await loadProducts();
+
+      } catch (error) {
+        console.error("Error deleting product:", error);
+        alert(getErrorMessage(error));
+      }
     }
   };
 
@@ -149,10 +225,16 @@ function Products() {
             </div>
             <h1>Products</h1>
           </div>
-          <p>Manage your product catalogue and monitor stock availability.</p>
+
+          <p>
+            Manage your product catalogue and monitor stock availability.
+          </p>
         </div>
 
-        <button className="products-v2-add-btn" onClick={openAddForm}>
+        <button
+          className="products-v2-add-btn"
+          onClick={openAddForm}
+        >
           <Plus size={18} />
           Add Product
         </button>
@@ -226,12 +308,14 @@ function Products() {
 
           <div className="products-v2-search">
             <Search size={18} />
+
             <input
               type="text"
               placeholder="Search by name, ID or category..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+
             {searchTerm && (
               <button
                 type="button"
@@ -245,6 +329,7 @@ function Products() {
 
           <div className="products-v2-filter">
             <Filter size={17} />
+
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -259,9 +344,20 @@ function Products() {
 
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <p
+            role="alert"
+            style={{ color: "red", padding: "12px" }}
+          >
+            {error}
+          </p>
+        )}
+
         {/* Table */}
         <div className="products-v2-table-wrap">
           <table className="products-v2-table">
+
             <thead>
               <tr>
                 <th>Product</th>
@@ -275,85 +371,113 @@ function Products() {
             </thead>
 
             <tbody>
-              {filteredProducts.map((product) => {
-                const status = getStatus(product.stock);
 
-                return (
-                  <tr key={product.id}>
-                    <td>
-                      <div className="products-v2-product-name">
-                        <div className="products-v2-product-icon">
-                          <Package size={18} />
-                        </div>
-                        <strong>{product.name}</strong>
-                      </div>
-                    </td>
-
-                    <td className="products-v2-id">{product.id}</td>
-
-                    <td>
-                      <span className="products-v2-category">
-                        <Tag size={13} />
-                        {product.category}
-                      </span>
-                    </td>
-
-                    <td className="products-v2-price">
-                      ৳ {product.price.toLocaleString("en-BD")}
-                    </td>
-
-                    <td>
-                      <strong className="products-v2-stock-number">
-                        {product.stock}
-                      </strong>
-                      <span className="products-v2-stock-unit"> units</span>
-                    </td>
-
-                    <td>
-                      <span className={`products-v2-status ${status.toLowerCase().replaceAll(" ", "-")}`}>
-                        <span className="products-v2-status-dot"></span>
-                        {status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <div className="products-v2-actions">
-                        <button
-                          type="button"
-                          className="products-v2-edit"
-                          onClick={() => handleEdit(product)}
-                          aria-label={`Edit ${product.name}`}
-                          title="Edit product"
-                        >
-                          <Pencil size={16} />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="products-v2-delete"
-                          onClick={() => handleDelete(product.id)}
-                          aria-label={`Delete ${product.name}`}
-                          title="Delete product"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-
-              {filteredProducts.length === 0 && (
+              {loading ? (
                 <tr>
                   <td colSpan="7">
                     <div className="products-v2-empty">
-                      <Package size={34} />
-                      <strong>No products found</strong>
-                      <p>Try changing your search or category filter.</p>
+                      Loading products...
                     </div>
                   </td>
                 </tr>
+              ) : (
+                <>
+                  {filteredProducts.map((product) => {
+                    const status = getStatus(product.stock);
+
+                    return (
+                      <tr key={product.id}>
+
+                        <td>
+                          <div className="products-v2-product-name">
+                            <div className="products-v2-product-icon">
+                              <Package size={18} />
+                            </div>
+                            <strong>{product.name}</strong>
+                          </div>
+                        </td>
+
+                        <td className="products-v2-id">
+                          {product.product_id}
+                        </td>
+
+                        <td>
+                          <span className="products-v2-category">
+                            <Tag size={13} />
+                            {product.category}
+                          </span>
+                        </td>
+
+                        <td className="products-v2-price">
+                          ৳ {Number(product.price).toLocaleString("en-BD")}
+                        </td>
+
+                        <td>
+                          <strong className="products-v2-stock-number">
+                            {product.stock}
+                          </strong>
+                          <span className="products-v2-stock-unit">
+                            {" "}units
+                          </span>
+                        </td>
+
+                        <td>
+                          <span
+                            className={`products-v2-status ${status
+                              .toLowerCase()
+                              .replaceAll(" ", "-")}`}
+                          >
+                            <span className="products-v2-status-dot"></span>
+                            {status}
+                          </span>
+                        </td>
+
+                        <td>
+                          <div className="products-v2-actions">
+
+                            <button
+                              type="button"
+                              className="products-v2-edit"
+                              onClick={() => handleEdit(product)}
+                              aria-label={`Edit ${product.name}`}
+                              title="Edit product"
+                            >
+                              <Pencil size={16} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="products-v2-delete"
+                              onClick={() => handleDelete(product.id)}
+                              aria-label={`Delete ${product.name}`}
+                              title="Delete product"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+
+                          </div>
+                        </td>
+
+                      </tr>
+                    );
+                  })}
+
+                  {filteredProducts.length === 0 && (
+                    <tr>
+                      <td colSpan="7">
+                        <div className="products-v2-empty">
+                          <Package size={34} />
+                          <strong>No products found</strong>
+                          <p>
+                            Try changing your search or category filter.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
+
             </tbody>
           </table>
         </div>
@@ -371,12 +495,15 @@ function Products() {
           <div className="products-v2-modal">
 
             <div className="products-v2-modal-heading">
+
               <div className="products-v2-modal-icon">
                 <Package size={22} />
               </div>
 
               <div>
-                <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
+                <h2>
+                  {editingId !== null ? "Edit Product" : "Add New Product"}
+                </h2>
                 <p>Enter the product details below.</p>
               </div>
 
@@ -388,29 +515,61 @@ function Products() {
               >
                 <X size={20} />
               </button>
+
             </div>
 
-            <form onSubmit={handleSubmit} className="products-v2-form">
+            <form
+              onSubmit={handleSubmit}
+              className="products-v2-form"
+            >
 
+              {/* Product ID */}
               <div className="products-v2-field">
-                <label>Product Name</label>
+                <label>Product ID</label>
+
                 <input
                   required
-                  maxLength="100"
-                  placeholder="e.g. ACME Crop Guard"
-                  value={formData.name}
+                  maxLength="20"
+                  placeholder="e.g. ACM002"
+                  value={formData.product_id}
                   onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
+                    setFormData({
+                      ...formData,
+                      product_id: e.target.value
+                    })
                   }
                 />
               </div>
 
+              {/* Product Name */}
+              <div className="products-v2-field">
+                <label>Product Name</label>
+
+                <input
+                  required
+                  maxLength="150"
+                  placeholder="e.g. ACME Crop Guard"
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      name: e.target.value
+                    })
+                  }
+                />
+              </div>
+
+              {/* Category */}
               <div className="products-v2-field">
                 <label>Product Category</label>
+
                 <select
                   value={formData.category}
                   onChange={(e) =>
-                    setFormData({ ...formData, category: e.target.value })
+                    setFormData({
+                      ...formData,
+                      category: e.target.value
+                    })
                   }
                 >
                   <option>Insecticide</option>
@@ -421,9 +580,12 @@ function Products() {
                 </select>
               </div>
 
+              {/* Price and Stock */}
               <div className="products-v2-form-row">
+
                 <div className="products-v2-field">
                   <label>Price (BDT)</label>
+
                   <input
                     required
                     type="number"
@@ -432,13 +594,17 @@ function Products() {
                     placeholder="Enter price"
                     value={formData.price}
                     onChange={(e) =>
-                      setFormData({ ...formData, price: e.target.value })
+                      setFormData({
+                        ...formData,
+                        price: e.target.value
+                      })
                     }
                   />
                 </div>
 
                 <div className="products-v2-field">
                   <label>Stock Quantity</label>
+
                   <input
                     required
                     type="number"
@@ -447,13 +613,19 @@ function Products() {
                     placeholder="Enter quantity"
                     value={formData.stock}
                     onChange={(e) =>
-                      setFormData({ ...formData, stock: e.target.value })
+                      setFormData({
+                        ...formData,
+                        stock: e.target.value
+                      })
                     }
                   />
                 </div>
+
               </div>
 
+              {/* Modal Actions */}
               <div className="products-v2-modal-actions">
+
                 <button
                   type="button"
                   className="products-v2-cancel"
@@ -462,12 +634,19 @@ function Products() {
                   Cancel
                 </button>
 
-                <button type="submit" className="products-v2-save">
-                  {editingId ? "Update Product" : "Save Product"}
+                <button
+                  type="submit"
+                  className="products-v2-save"
+                >
+                  {editingId !== null
+                    ? "Update Product"
+                    : "Save Product"}
                 </button>
+
               </div>
 
             </form>
+
           </div>
         </div>
       )}
