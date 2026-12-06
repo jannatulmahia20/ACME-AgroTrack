@@ -11,6 +11,7 @@ import Regions from "./Regions";
 import Reports from "./Reports";
 import Settings from "./Settings";
 import Landing from "./Landing";
+import Auth from "./Auth";
 
 import {
   LayoutDashboard,
@@ -22,15 +23,39 @@ import {
   BarChart3,
   Settings as SettingsIcon,
   Bell,
-  Search
+  Search,
+  LogOut
 } from "lucide-react";
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
-  const [showLanding, setShowLanding] = useState(true);
+  const [currentView, setCurrentView] = useState("landing");
+  const [currentUser, setCurrentUser] = useState(null);
 
-  if (showLanding) {
-    return <Landing onEnter={() => setShowLanding(false)} />;
+  const handleLoginSuccess = (profile) => {
+    setCurrentUser(profile);
+    setCurrentView("dashboard");
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+
+    setCurrentUser(null);
+    setActivePage("Dashboard");
+    setCurrentView("landing");
+  };
+
+  if (currentView === "landing") {
+    return (
+      <Landing onEnter={() => setCurrentView("auth")} />
+    );
+  }
+
+  if (currentView === "auth") {
+    return (
+      <Auth onLoginSuccess={handleLoginSuccess} />
+    );
   }
 
   return (
@@ -146,11 +171,23 @@ function App() {
             </button>
 
             <div className="profile">
-              <div className="avatar">A</div>
+              <div className="avatar">
+                {currentUser?.username?.charAt(0).toUpperCase() || "U"}
+              </div>
+
               <div>
-                <strong>Admin User</strong>
+                <strong>{currentUser?.username || "User"}</strong>
                 <span>Administrator</span>
               </div>
+
+              <button
+                className="icon-button"
+                onClick={handleLogout}
+                title="Log out"
+                aria-label="Log out"
+              >
+                <LogOut size={19} />
+              </button>
             </div>
 
           </div>

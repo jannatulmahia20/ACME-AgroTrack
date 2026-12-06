@@ -1,5 +1,6 @@
 
 from rest_framework import serializers
+from django.contrib.auth.models import User
 from .models import Product, Customer, SalesOrder, SalesOrderItem
 
 
@@ -168,3 +169,55 @@ class SalesOrderSerializer(serializers.ModelSerializer):
             instance.save(update_fields=['total_amount'])
 
         return instance
+class RegisterSerializer(serializers.ModelSerializer):
+
+    password = serializers.CharField(
+        write_only=True,
+        min_length=8,
+        style={'input_type': 'password'}
+    )
+
+    confirm_password = serializers.CharField(
+        write_only=True,
+        style={'input_type': 'password'}
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'username',
+            'email',
+            'password',
+            'confirm_password'
+        ]
+
+    def validate(self, data):
+
+        if data['password'] != data['confirm_password']:
+            raise serializers.ValidationError({
+                'confirm_password': 'Passwords do not match.'
+            })
+
+        return data
+
+    def validate_email(self, value):
+
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                'This email is already registered.'
+            )
+
+        return value
+
+    def create(self, validated_data):
+
+        validated_data.pop('confirm_password')
+
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password']
+        )
+
+        return user

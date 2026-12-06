@@ -5,6 +5,13 @@ import { Search, Plus, Pencil, Trash2, X } from "lucide-react";
 
 const API_URL = "http://127.0.0.1:8000/api/customers/";
 
+// Attach JWT access token to authenticated API requests
+const getAuthConfig = () => ({
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+  },
+});
+
 function Customers() {
   const [customers, setCustomers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,11 +29,11 @@ function Customers() {
   // Fetch customers from Django API
   const fetchCustomers = async () => {
     try {
-      const response = await axios.get(API_URL);
+      const response = await axios.get(API_URL, getAuthConfig());
       setCustomers(response.data);
     } catch (error) {
-      console.error("Error fetching customers:", error);
-      alert("Could not load customers. Please check the backend server.");
+      console.error("Error fetching customers:", error.response?.data || error);
+      alert("Could not load customers. Please check your login and backend.");
     } finally {
       setLoading(false);
     }
@@ -79,10 +86,11 @@ function Customers() {
       };
 
       if (editingId) {
-        // PATCH updates only the changed fields
+        // Update customer
         await axios.patch(
           `${API_URL}${editingId}/`,
-          customerData
+          customerData,
+          getAuthConfig()
         );
 
         alert("Customer updated successfully!");
@@ -103,7 +111,12 @@ function Customers() {
           customer_id: `CUS-${String(nextNumber).padStart(3, "0")}`,
         };
 
-        await axios.post(API_URL, newCustomerData);
+        // Save new customer
+        await axios.post(
+          API_URL,
+          newCustomerData,
+          getAuthConfig()
+        );
 
         alert("Customer added successfully!");
       }
@@ -143,7 +156,10 @@ function Customers() {
       window.confirm("Are you sure you want to delete this customer?")
     ) {
       try {
-        await axios.delete(`${API_URL}${id}/`);
+        await axios.delete(
+          `${API_URL}${id}/`,
+          getAuthConfig()
+        );
 
         alert("Customer deleted successfully!");
 

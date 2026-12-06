@@ -11,6 +11,13 @@ import {
 
 const API_URL = "http://127.0.0.1:8000/api";
 
+// Attach JWT access token to authenticated API requests.
+const getAuthConfig = () => ({
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+  },
+});
+
 function SalesOrders() {
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -47,7 +54,6 @@ function SalesOrders() {
   };
 
   // Load customers, products and orders from PostgreSQL
-
   const loadData = async () => {
     try {
       setLoading(true);
@@ -58,9 +64,9 @@ function SalesOrders() {
         productResponse,
         orderResponse,
       ] = await Promise.all([
-        axios.get(`${API_URL}/customers/`),
-        axios.get(`${API_URL}/products/`),
-        axios.get(`${API_URL}/sales-orders/`),
+        axios.get(`${API_URL}/customers/`, getAuthConfig()),
+        axios.get(`${API_URL}/products/`, getAuthConfig()),
+        axios.get(`${API_URL}/sales-orders/`, getAuthConfig()),
       ]);
 
       setCustomers(customerResponse.data);
@@ -81,7 +87,6 @@ function SalesOrders() {
   }, []);
 
   // Calculate order total using product prices
-
   const getTotal = (items) =>
     items.reduce((total, item) => {
       const product = products.find(
@@ -97,7 +102,6 @@ function SalesOrders() {
     }, 0);
 
   // Calculate total quantity across all products
-
   const getTotalQuantity = (items) =>
     items.reduce(
       (total, item) => total + Number(item.quantity),
@@ -105,7 +109,6 @@ function SalesOrders() {
     );
 
   // Search orders
-
   const filteredOrders = orders.filter((order) =>
     `${order.order_id} ${order.customer_name} ${order.status}`
       .toLowerCase()
@@ -113,7 +116,6 @@ function SalesOrders() {
   );
 
   // Open new order form
-
   const openAddForm = () => {
     setEditingId(null);
     setCustomerId("");
@@ -124,7 +126,6 @@ function SalesOrders() {
   };
 
   // Add another product
-
   const addOrderItem = () => {
     setOrderItems((current) => [
       ...current,
@@ -133,7 +134,6 @@ function SalesOrders() {
   };
 
   // Update order item
-
   const updateOrderItem = (index, field, value) => {
     setOrderItems((current) =>
       current.map((item, i) =>
@@ -145,7 +145,6 @@ function SalesOrders() {
   };
 
   // Remove product from order
-
   const removeOrderItem = (index) => {
     setOrderItems((current) =>
       current.filter((_, i) => i !== index)
@@ -153,7 +152,6 @@ function SalesOrders() {
   };
 
   // Create or update sales order
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -206,14 +204,18 @@ function SalesOrders() {
       setError("");
 
       if (editingId) {
+        // Update order with JWT authentication
         await axios.patch(
           `${API_URL}/sales-orders/${editingId}/`,
-          payload
+          payload,
+          getAuthConfig()
         );
       } else {
+        // Create order with JWT authentication
         await axios.post(
           `${API_URL}/sales-orders/`,
-          payload
+          payload,
+          getAuthConfig()
         );
       }
 
@@ -232,7 +234,6 @@ function SalesOrders() {
   };
 
   // Edit order
-
   const handleEdit = (order) => {
     setEditingId(order.id);
     setCustomerId(String(order.customer));
@@ -250,7 +251,6 @@ function SalesOrders() {
   };
 
   // Delete order
-
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this order?")) {
       return;
@@ -259,8 +259,10 @@ function SalesOrders() {
     try {
       setError("");
 
+      // Delete order with JWT authentication
       await axios.delete(
-        `${API_URL}/sales-orders/${id}/`
+        `${API_URL}/sales-orders/${id}/`,
+        getAuthConfig()
       );
 
       await loadData();
@@ -272,14 +274,12 @@ function SalesOrders() {
   };
 
   // Count orders by status
-
   const getStatusCount = (status) =>
     orders.filter(
       (order) => order.status === status
     ).length;
 
   // Format date
-
   const formatDate = (date) => {
     if (!date) return "-";
 
@@ -290,7 +290,6 @@ function SalesOrders() {
     <div className="products-page">
 
       {/* Page Heading */}
-
       <div className="products-heading">
         <div>
           <h1>Sales Orders</h1>
@@ -308,7 +307,6 @@ function SalesOrders() {
       </div>
 
       {/* Summary Cards */}
-
       <div className="product-summary">
 
         <div className="product-summary-card">
@@ -334,7 +332,6 @@ function SalesOrders() {
       </div>
 
       {/* Error Message */}
-
       {error && (
         <div
           style={{
@@ -350,7 +347,6 @@ function SalesOrders() {
       )}
 
       {/* Orders Table */}
-
       <div className="products-table-panel">
 
         <div className="products-table-heading">
@@ -418,7 +414,6 @@ function SalesOrders() {
                     </td>
 
                     {/* Total quantity, not product count */}
-
                     <td>
                       {getTotalQuantity(order.items)}
                     </td>
@@ -483,7 +478,6 @@ function SalesOrders() {
       </div>
 
       {/* Create / Edit Order Modal */}
-
       {showForm && (
 
         <div className="modal-overlay">

@@ -3,6 +3,12 @@ from django.contrib import admin
 from django.urls import path
 from api import views
 
+# JWT Authentication
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -20,4 +26,10 @@ urlpatterns = [
     # Sales Order API
     path('api/sales-orders/', views.sales_order_list, name='sales-order-list'),
     path('api/sales-orders/<int:pk>/', views.sales_order_detail, name='sales-order-detail'),
+
+    # Authentication API
+    path('api/register/', views.register_user, name='register'),
+    path('api/token/', TokenObtainPairView.as_view(), name='token-obtain-pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
+    path('api/profile/', views.user_profile, name='user-profile'),
 ]

@@ -9,6 +9,13 @@ import {
 
 const API_URL = "http://127.0.0.1:8000/api/products/";
 
+// JWT authentication configuration
+const getAuthConfig = () => ({
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+  },
+});
+
 function Products() {
   const [products, setProducts] = useState([]);
 
@@ -36,11 +43,17 @@ function Products() {
       setLoading(true);
       setError("");
 
-      const response = await axios.get(API_URL);
+      const response = await axios.get(API_URL, getAuthConfig());
       setProducts(response.data);
     } catch (error) {
-      console.error("Error loading products:", error);
-      setError("Unable to load products. Please check that the backend server is running.");
+      console.error(
+        "Error loading products:",
+        error.response?.data || error
+      );
+
+      setError(
+        "Unable to load products. Please check your login and backend."
+      );
     } finally {
       setLoading(false);
     }
@@ -140,7 +153,9 @@ function Products() {
       !Number.isInteger(stock) ||
       stock < 0
     ) {
-      alert("Please enter a valid Product ID, product name, positive price and non-negative whole-number stock.");
+      alert(
+        "Please enter a valid Product ID, product name, positive price and non-negative whole-number stock."
+      );
       return;
     }
 
@@ -156,14 +171,21 @@ function Products() {
       setError("");
 
       if (editingId !== null) {
+        // Update product
         await axios.put(
           `${API_URL}${editingId}/`,
-          productData
+          productData,
+          getAuthConfig()
         );
 
         alert("Product updated successfully!");
       } else {
-        await axios.post(API_URL, productData);
+        // Add product
+        await axios.post(
+          API_URL,
+          productData,
+          getAuthConfig()
+        );
 
         alert("Product added successfully!");
       }
@@ -172,7 +194,11 @@ function Products() {
       await loadProducts();
 
     } catch (error) {
-      console.error("Error saving product:", error);
+      console.error(
+        "Error saving product:",
+        error.response?.data || error
+      );
+
       alert(getErrorMessage(error));
     }
   };
@@ -200,14 +226,21 @@ function Products() {
       try {
         setError("");
 
-        await axios.delete(`${API_URL}${id}/`);
+        await axios.delete(
+          `${API_URL}${id}/`,
+          getAuthConfig()
+        );
 
         alert("Product deleted successfully!");
 
         await loadProducts();
 
       } catch (error) {
-        console.error("Error deleting product:", error);
+        console.error(
+          "Error deleting product:",
+          error.response?.data || error
+        );
+
         alert(getErrorMessage(error));
       }
     }
