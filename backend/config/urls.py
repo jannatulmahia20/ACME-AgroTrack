@@ -24,7 +24,11 @@ urlpatterns = [
     path('api/customers/<int:pk>/', views.customer_detail, name='customer-detail'),
 
     # Sales Order API
-    path('api/sales-orders/', views.sales_order_list, name='sales-order-list'),
+    path(
+    'api/inventory-transactions/',
+    views.inventory_transaction_list,
+    name='inventory-transaction-list'
+),
     path('api/sales-orders/<int:pk>/', views.sales_order_detail, name='sales-order-detail'),
 
     # Authentication API

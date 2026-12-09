@@ -1,7 +1,13 @@
 
 from rest_framework import serializers
 from django.contrib.auth.models import User
-from .models import Product, Customer, SalesOrder, SalesOrderItem
+from .models import (
+    Product,
+    Customer,
+    SalesOrder,
+    SalesOrderItem,
+    InventoryTransaction
+)
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -221,3 +227,38 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         return user
+class InventoryTransactionSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(
+        source='product.name',
+        read_only=True
+    )
+
+    product_code = serializers.CharField(
+        source='product.product_id',
+        read_only=True
+    )
+
+    performed_by_username = serializers.CharField(
+        source='performed_by.username',
+        read_only=True
+    )
+
+    class Meta:
+        model = InventoryTransaction
+        fields = [
+            'id',
+            'product',
+            'product_name',
+            'product_code',
+            'transaction_type',
+            'quantity',
+            'performed_by',
+            'performed_by_username',
+            'created_at'
+        ]
+
+        read_only_fields = [
+            'id',
+            'performed_by',
+            'created_at'
+        ]

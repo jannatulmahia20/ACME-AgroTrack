@@ -1,6 +1,7 @@
 
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.contrib.auth.models import User
 
 
 class Product(models.Model):
@@ -116,3 +117,33 @@ class SalesOrderItem(models.Model):
 
     def __str__(self):
         return f"{self.order.order_id} - {self.product.name}"
+class InventoryTransaction(models.Model):
+
+    TRANSACTION_TYPE_CHOICES = [
+        ('Stock In', 'Stock In'),
+        ('Stock Out', 'Stock Out'),
+    ]
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.PROTECT,
+        related_name='inventory_transactions'
+    )
+
+    transaction_type = models.CharField(
+        max_length=20,
+        choices=TRANSACTION_TYPE_CHOICES
+    )
+
+    quantity = models.PositiveIntegerField()
+
+    performed_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name='inventory_transactions'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.transaction_type} - {self.product.name} ({self.quantity})"

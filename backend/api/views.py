@@ -1,18 +1,23 @@
 
 from django.db import transaction
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.decorators import permission_classes
-from .serializers import RegisterSerializer
-
-from rest_framework.decorators import api_view
+from rest_framework.decorators import permission_classes, api_view
 from rest_framework.response import Response
 from rest_framework import status
 
-from .models import Product, Customer, SalesOrder
+from .models import (
+    Product,
+    Customer,
+    SalesOrder,
+    InventoryTransaction
+)
+
 from .serializers import (
     ProductSerializer,
     CustomerSerializer,
-    SalesOrderSerializer
+    SalesOrderSerializer,
+    RegisterSerializer,
+    InventoryTransactionSerializer
 )
 
 
@@ -26,14 +31,13 @@ def product_list(request):
         serializer = ProductSerializer(products, many=True)
         return Response(serializer.data)
 
-    elif request.method == 'POST':
-        serializer = ProductSerializer(data=request.data)
+    serializer = ProductSerializer(data=request.data)
 
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
@@ -48,8 +52,7 @@ def product_detail(request, pk):
         )
 
     if request.method == 'GET':
-        serializer = ProductSerializer(product)
-        return Response(serializer.data)
+        return Response(ProductSerializer(product).data)
 
     elif request.method in ['PUT', 'PATCH']:
         serializer = ProductSerializer(
@@ -79,14 +82,13 @@ def customer_list(request):
         serializer = CustomerSerializer(customers, many=True)
         return Response(serializer.data)
 
-    elif request.method == 'POST':
-        serializer = CustomerSerializer(data=request.data)
+    serializer = CustomerSerializer(data=request.data)
 
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
@@ -101,8 +103,7 @@ def customer_detail(request, pk):
         )
 
     if request.method == 'GET':
-        serializer = CustomerSerializer(customer)
-        return Response(serializer.data)
+        return Response(CustomerSerializer(customer).data)
 
     elif request.method in ['PUT', 'PATCH']:
         serializer = CustomerSerializer(
@@ -137,26 +138,25 @@ def sales_order_list(request):
         serializer = SalesOrderSerializer(orders, many=True)
         return Response(serializer.data)
 
-    elif request.method == 'POST':
-        serializer = SalesOrderSerializer(data=request.data)
+    serializer = SalesOrderSerializer(data=request.data)
 
-        if serializer.is_valid():
-            try:
-                with transaction.atomic():
-                    order = serializer.save()
+    if serializer.is_valid():
+        try:
+            with transaction.atomic():
+                order = serializer.save()
 
-                return Response(
-                    SalesOrderSerializer(order).data,
-                    status=status.HTTP_201_CREATED
-                )
+            return Response(
+                SalesOrderSerializer(order).data,
+                status=status.HTTP_201_CREATED
+            )
 
-            except Exception as error:
-                return Response(
-                    {'error': str(error)},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+        except Exception as error:
+            return Response(
+                {'error': str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['GET', 'PATCH', 'DELETE'])
@@ -176,8 +176,7 @@ def sales_order_detail(request, pk):
         )
 
     if request.method == 'GET':
-        serializer = SalesOrderSerializer(order)
-        return Response(serializer.data)
+        return Response(SalesOrderSerializer(order).data)
 
     elif request.method == 'PATCH':
         serializer = SalesOrderSerializer(
@@ -206,6 +205,87 @@ def sales_order_detail(request, pk):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+# INVENTORY TRANSACTION API
+
+@api_view(['GET', 'POST'])
+def inventory_transaction_list(request):
+
+    if request.method == 'GET':
+        transactions = InventoryTransaction.objects.select_related(
+            'product',
+            'performed_by'
+        ).order_by('-created_at')
+
+        serializer = InventoryTransactionSerializer(
+            transactions,
+            many=True
+        )
+        return Response(serializer.data)
+
+    serializer = InventoryTransactionSerializer(data=request.data)
+
+    if serializer.is_valid():
+        try:
+            with transaction.atomic():
+
+                # Lock the product row to prevent simultaneous stock updates.
+                product = Product.objects.select_for_update().get(
+                    pk=serializer.validated_data['product'].pk
+                )
+
+                quantity = serializer.validated_data['quantity']
+                transaction_type = serializer.validated_data['transaction_type']
+
+                if quantity <= 0:
+                    return Response(
+                        {'error': 'Quantity must be greater than zero.'},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
+                if transaction_type == 'Stock Out':
+                    if product.stock < quantity:
+                        return Response(
+                            {
+                                'error': (
+                                    f'Insufficient stock. Available stock: '
+                                    f'{product.stock}'
+                                )
+                            },
+                            status=status.HTTP_400_BAD_REQUEST
+                        )
+
+                    product.stock -= quantity
+
+                elif transaction_type == 'Stock In':
+                    product.stock += quantity
+
+                product.save(update_fields=['stock', 'updated_at'])
+
+                inventory_transaction = serializer.save(
+                    product=product,
+                    performed_by=request.user
+                )
+
+            return Response(
+                InventoryTransactionSerializer(inventory_transaction).data,
+                status=status.HTTP_201_CREATED
+            )
+
+        except Product.DoesNotExist:
+            return Response(
+                {'error': 'Product not found.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        except Exception as error:
+            return Response(
+                {'error': str(error)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
 # API HOME
 
 @api_view(['GET'])
@@ -215,6 +295,8 @@ def home(request):
         "message": "Welcome to ACME AgroTrack API!",
         "status": "Backend is running successfully"
     })
+
+
 # AUTHENTICATION API
 
 @api_view(['POST'])
