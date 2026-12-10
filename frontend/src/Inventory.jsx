@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import axios from "axios";
 import {
   Search,
   Plus,
@@ -8,7 +9,6 @@ import {
   AlertTriangle,
   X,
   Boxes,
-  CheckCircle2,
   Ban,
   Filter,
   ArrowDownToLine,
@@ -18,77 +18,82 @@ import {
   Tag,
 } from "lucide-react";
 
+const PRODUCTS_API = "http://127.0.0.1:8000/api/products/";
+const TRANSACTIONS_API =
+  "http://127.0.0.1:8000/api/inventory-transactions/";
+
+// JWT authentication configuration
+const getAuthConfig = () => ({
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+  },
+});
+
 function Inventory() {
-  const initialProducts = [
-    {
-      id: "PRD-001",
-      name: "ACME Crop Guard",
-      category: "Insecticide",
-      stock: 150,
-      price: 1250,
-      reorderLevel: 20,
-    },
-    {
-      id: "PRD-002",
-      name: "ACME Green Shield",
-      category: "Fungicide",
-      stock: 85,
-      price: 980,
-      reorderLevel: 20,
-    },
-    {
-      id: "PRD-003",
-      name: "ACME Root Power",
-      category: "Fertilizer",
-      stock: 12,
-      price: 750,
-      reorderLevel: 20,
-    },
-    {
-      id: "PRD-004",
-      name: "ACME Pest Control",
-      category: "Insecticide",
-      stock: 0,
-      price: 1100,
-      reorderLevel: 20,
-    },
-  ];
+  const [products, setProducts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
 
-  const [products, setProducts] = useState(() => {
-    try {
-      const saved = localStorage.getItem("acme_inventory");
-      return saved ? JSON.parse(saved) : initialProducts;
-    } catch {
-      return initialProducts;
-    }
-  });
-
-  const [transactions, setTransactions] = useState(() => {
-    try {
-      const saved = localStorage.getItem("acme_inventory_transactions");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const [selectedCategory, setSelectedCategory] =
+    useState("All Categories");
   const [showModal, setShowModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [transactionType, setTransactionType] = useState("Stock In");
   const [quantity, setQuantity] = useState("1");
 
-  useEffect(() => {
-    localStorage.setItem("acme_inventory", JSON.stringify(products));
-  }, [products]);
+  // Load products from PostgreSQL through Django API
+  const loadProducts = async () => {
+    const response = await axios.get(PRODUCTS_API, getAuthConfig());
+
+    setProducts(
+      response.data.map((product) => ({
+        ...product,
+        reorderLevel: 20,
+      }))
+    );
+  };
+
+  // Load transaction history from PostgreSQL
+  const loadTransactions = async () => {
+    const response = await axios.get(
+      TRANSACTIONS_API,
+      getAuthConfig()
+    );
+
+    setTransactions(response.data);
+  };
+
+  // Load both products and transactions
+  const loadInventory = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      await Promise.all([
+        loadProducts(),
+        loadTransactions(),
+      ]);
+    } catch (error) {
+      console.error(
+        "Error loading inventory:",
+        error.response?.data || error
+      );
+
+      setError(
+        "Unable to load inventory. Please check your login and backend."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    localStorage.setItem(
-      "acme_inventory_transactions",
-      JSON.stringify(transactions)
-    );
-  }, [transactions]);
+    loadInventory();
+  }, []);
 
   const formatCurrency = (amount) =>
     `৳ ${Number(amount || 0).toLocaleString("en-BD")}`;
@@ -102,11 +107,12 @@ function Inventory() {
 
   const lowStock = products.filter(
     (product) =>
-      product.stock > 0 && product.stock <= product.reorderLevel
+      product.stock > 0 &&
+      product.stock <= product.reorderLevel
   ).length;
 
   const outOfStock = products.filter(
-    (product) => product.stock === 0
+    (product) => Number(product.stock) === 0
   ).length;
 
   const inStock = products.filter(
@@ -120,7 +126,7 @@ function Inventory() {
   );
 
   const getStockStatus = (product) => {
-    if (product.stock === 0) return "Out of Stock";
+    if (Number(product.stock) === 0) return "Out of Stock";
     if (product.stock <= product.reorderLevel) return "Low Stock";
     return "In Stock";
   };
@@ -136,7 +142,7 @@ function Inventory() {
 
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
-      `${product.id} ${product.name} ${product.category}`
+      `${product.product_id} ${product.name} ${product.category}`
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
 
@@ -151,16 +157,47 @@ function Inventory() {
     setSelectedProduct(product);
     setTransactionType(type);
     setQuantity("1");
+    setError("");
     setShowModal(true);
   };
 
   const closeModal = () => {
+    if (saving) return;
+
     setShowModal(false);
     setSelectedProduct(null);
     setQuantity("1");
   };
 
-  const handleTransaction = (e) => {
+  // Convert Django validation errors into readable messages
+  const getErrorMessage = (error) => {
+    const data = error.response?.data;
+
+    if (!data) {
+      return "Something went wrong. Please check your connection and try again.";
+    }
+
+    if (typeof data === "string") {
+      return data;
+    }
+
+    if (data.detail) {
+      return data.detail;
+    }
+
+    return Object.entries(data)
+      .map(([field, messages]) => {
+        const message = Array.isArray(messages)
+          ? messages.join(", ")
+          : messages;
+
+        return `${field}: ${message}`;
+      })
+      .join("\n");
+  };
+
+  // Save stock transaction through Django API
+  const handleTransaction = async (e) => {
     e.preventDefault();
 
     const amount = Number(quantity);
@@ -174,52 +211,51 @@ function Inventory() {
       return;
     }
 
-    const currentProduct = products.find(
-      (product) => product.id === selectedProduct.id
-    );
-
-    if (!currentProduct) {
-      alert("Product could not be found.");
-      return;
-    }
-
     if (
       transactionType === "Stock Out" &&
-      amount > currentProduct.stock
+      amount > selectedProduct.stock
     ) {
       alert("Not enough stock available.");
       return;
     }
 
-    setProducts((current) =>
-      current.map((product) =>
-        product.id === selectedProduct.id
-          ? {
-              ...product,
-              stock:
-                transactionType === "Stock In"
-                  ? product.stock + amount
-                  : product.stock - amount,
-            }
-          : product
-      )
-    );
+    try {
+      setSaving(true);
+      setError("");
 
-    const newTransaction = {
-      id: `TXN-${Date.now()}`,
-      productId: selectedProduct.id,
-      productName: selectedProduct.name,
-      type: transactionType,
-      quantity: amount,
-      date: new Date().toLocaleString("en-GB"),
-    };
+      const transactionData = {
+        product: selectedProduct.id,
+        transaction_type: transactionType,
+        quantity: amount,
+      };
 
-    setTransactions((current) => [
-      newTransaction,
-      ...current,
-    ]);
+      await axios.post(
+        TRANSACTIONS_API,
+        transactionData,
+        getAuthConfig()
+      );
 
-    closeModal();
+      // Refresh data from PostgreSQL after successful transaction
+      await Promise.all([
+        loadProducts(),
+        loadTransactions(),
+      ]);
+
+      alert(`${transactionType} completed successfully!`);
+
+      setShowModal(false);
+      setSelectedProduct(null);
+      setQuantity("1");
+    } catch (error) {
+      console.error(
+        "Error saving transaction:",
+        error.response?.data || error
+      );
+
+      alert(getErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -234,7 +270,9 @@ function Inventory() {
             </div>
             <h1>Inventory Management</h1>
           </div>
-          <p>Monitor stock levels, track inventory value and manage stock movements.</p>
+          <p>
+            Monitor stock levels, track inventory value and manage stock movements.
+          </p>
         </div>
       </div>
 
@@ -296,7 +334,9 @@ function Inventory() {
         <div className="inventory-v2-value-content">
           <span>Total Inventory Value</span>
           <h2>{formatCurrency(stockValue)}</h2>
-          <p>Calculated using current stock quantity × unit price.</p>
+          <p>
+            Calculated using current stock quantity × unit price.
+          </p>
         </div>
 
         <div className="inventory-v2-value-side">
@@ -329,6 +369,7 @@ function Inventory() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+
             {searchTerm && (
               <button
                 type="button"
@@ -356,6 +397,16 @@ function Inventory() {
 
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <p
+            role="alert"
+            style={{ color: "red", padding: "12px" }}
+          >
+            {error}
+          </p>
+        )}
+
         {/* Inventory Table */}
         <div className="inventory-v2-table-wrap">
           <table className="inventory-v2-table">
@@ -372,85 +423,111 @@ function Inventory() {
             </thead>
 
             <tbody>
-              {filteredProducts.map((product) => {
-                const status = getStockStatus(product);
-
-                return (
-                  <tr key={product.id}>
-                    <td>
-                      <div className="inventory-v2-product-name">
-                        <div className="inventory-v2-product-icon">
-                          <Package size={18} />
-                        </div>
-                        <strong>{product.name}</strong>
-                      </div>
-                    </td>
-
-                    <td className="inventory-v2-id">{product.id}</td>
-
-                    <td>
-                      <span className="inventory-v2-category">
-                        <Tag size={13} />
-                        {product.category}
-                      </span>
-                    </td>
-
-                    <td>
-                      <strong className="inventory-v2-stock-number">
-                        {product.stock}
-                      </strong>
-                      <span className="inventory-v2-stock-unit"> units</span>
-                    </td>
-
-                    <td className="inventory-v2-reorder">
-                      {product.reorderLevel} units
-                    </td>
-
-                    <td>
-                      <span className={`inventory-v2-status ${status.toLowerCase().replaceAll(" ", "-")}`}>
-                        <span className="inventory-v2-status-dot"></span>
-                        {status}
-                      </span>
-                    </td>
-
-                    <td>
-                      <div className="inventory-v2-actions">
-                        <button
-                          type="button"
-                          className="inventory-v2-stock-in"
-                          title="Stock In"
-                          aria-label={`Stock in ${product.name}`}
-                          onClick={() => openTransaction(product, "Stock In")}
-                        >
-                          <Plus size={17} />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="inventory-v2-stock-out"
-                          title="Stock Out"
-                          aria-label={`Stock out ${product.name}`}
-                          disabled={product.stock === 0}
-                          onClick={() => openTransaction(product, "Stock Out")}
-                        >
-                          <Minus size={17} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-
-              {filteredProducts.length === 0 && (
+              {loading ? (
                 <tr>
                   <td colSpan="7">
                     <div className="inventory-v2-empty">
-                      <Package size={34} />
-                      <strong>No products found</strong>
-                      <p>Try changing your search or category filter.</p>
+                      Loading inventory...
                     </div>
                   </td>
                 </tr>
+              ) : (
+                <>
+                  {filteredProducts.map((product) => {
+                    const status = getStockStatus(product);
+
+                    return (
+                      <tr key={product.id}>
+                        <td>
+                          <div className="inventory-v2-product-name">
+                            <div className="inventory-v2-product-icon">
+                              <Package size={18} />
+                            </div>
+                            <strong>{product.name}</strong>
+                          </div>
+                        </td>
+
+                        <td className="inventory-v2-id">
+                          {product.product_id}
+                        </td>
+
+                        <td>
+                          <span className="inventory-v2-category">
+                            <Tag size={13} />
+                            {product.category}
+                          </span>
+                        </td>
+
+                        <td>
+                          <strong className="inventory-v2-stock-number">
+                            {product.stock}
+                          </strong>
+                          <span className="inventory-v2-stock-unit">
+                            {" "}units
+                          </span>
+                        </td>
+
+                        <td className="inventory-v2-reorder">
+                          {product.reorderLevel} units
+                        </td>
+
+                        <td>
+                          <span
+                            className={`inventory-v2-status ${status
+                              .toLowerCase()
+                              .replaceAll(" ", "-")}`}
+                          >
+                            <span className="inventory-v2-status-dot"></span>
+                            {status}
+                          </span>
+                        </td>
+
+                        <td>
+                          <div className="inventory-v2-actions">
+                            <button
+                              type="button"
+                              className="inventory-v2-stock-in"
+                              title="Stock In"
+                              aria-label={`Stock in ${product.name}`}
+                              onClick={() =>
+                                openTransaction(product, "Stock In")
+                              }
+                            >
+                              <Plus size={17} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="inventory-v2-stock-out"
+                              title="Stock Out"
+                              aria-label={`Stock out ${product.name}`}
+                              disabled={product.stock === 0}
+                              onClick={() =>
+                                openTransaction(product, "Stock Out")
+                              }
+                            >
+                              <Minus size={17} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+
+                  {filteredProducts.length === 0 && (
+                    <tr>
+                      <td colSpan="7">
+                        <div className="inventory-v2-empty">
+                          <Package size={34} />
+                          <strong>No products found</strong>
+                          <p>
+                            Try changing your search or category filter.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           </table>
@@ -491,25 +568,33 @@ function Inventory() {
             <tbody>
               {transactions.map((transaction) => (
                 <tr key={transaction.id}>
-                  <td className="inventory-v2-id">{transaction.id}</td>
+                  <td className="inventory-v2-id">
+                    TXN-{transaction.id}
+                  </td>
 
                   <td>
                     <div className="inventory-v2-product-name">
                       <div className="inventory-v2-product-icon">
                         <Package size={17} />
                       </div>
-                      <strong>{transaction.productName}</strong>
+                      <strong>{transaction.product_name}</strong>
                     </div>
                   </td>
 
                   <td>
-                    <span className={`inventory-v2-transaction-type ${transaction.type === "Stock In" ? "stock-in" : "stock-out"}`}>
-                      {transaction.type === "Stock In" ? (
+                    <span
+                      className={`inventory-v2-transaction-type ${
+                        transaction.transaction_type === "Stock In"
+                          ? "stock-in"
+                          : "stock-out"
+                      }`}
+                    >
+                      {transaction.transaction_type === "Stock In" ? (
                         <ArrowDownToLine size={14} />
                       ) : (
                         <ArrowUpFromLine size={14} />
                       )}
-                      {transaction.type}
+                      {transaction.transaction_type}
                     </span>
                   </td>
 
@@ -517,14 +602,18 @@ function Inventory() {
                     <strong className="inventory-v2-stock-number">
                       {transaction.quantity}
                     </strong>
-                    <span className="inventory-v2-stock-unit"> units</span>
+                    <span className="inventory-v2-stock-unit">
+                      {" "}units
+                    </span>
                   </td>
 
-                  <td className="inventory-v2-date">{transaction.date}</td>
+                  <td className="inventory-v2-date">
+                    {new Date(transaction.created_at).toLocaleString("en-GB")}
+                  </td>
                 </tr>
               ))}
 
-              {transactions.length === 0 && (
+              {!loading && transactions.length === 0 && (
                 <tr>
                   <td colSpan="5">
                     <div className="inventory-v2-empty">
@@ -551,7 +640,13 @@ function Inventory() {
           <div className="inventory-v2-modal">
 
             <div className="inventory-v2-modal-heading">
-              <div className={`inventory-v2-modal-icon ${transactionType === "Stock In" ? "stock-in" : "stock-out"}`}>
+              <div
+                className={`inventory-v2-modal-icon ${
+                  transactionType === "Stock In"
+                    ? "stock-in"
+                    : "stock-out"
+                }`}
+              >
                 {transactionType === "Stock In" ? (
                   <ArrowDownToLine size={22} />
                 ) : (
@@ -569,21 +664,31 @@ function Inventory() {
                 className="inventory-v2-close"
                 onClick={closeModal}
                 aria-label="Close form"
+                disabled={saving}
               >
                 <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleTransaction} className="inventory-v2-form">
+            <form
+              onSubmit={handleTransaction}
+              className="inventory-v2-form"
+            >
 
               <div className="inventory-v2-field">
                 <label>Product ID</label>
-                <input value={selectedProduct.id} readOnly />
+                <input
+                  value={selectedProduct.product_id}
+                  readOnly
+                />
               </div>
 
               <div className="inventory-v2-field">
                 <label>Current Available Stock</label>
-                <input value={`${selectedProduct.stock} units`} readOnly />
+                <input
+                  value={`${selectedProduct.stock} units`}
+                  readOnly
+                />
               </div>
 
               <div className="inventory-v2-field">
@@ -597,6 +702,7 @@ function Inventory() {
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
                   placeholder="Enter quantity"
+                  disabled={saving}
                 />
               </div>
 
@@ -611,6 +717,7 @@ function Inventory() {
                   type="button"
                   className="inventory-v2-cancel"
                   onClick={closeModal}
+                  disabled={saving}
                 >
                   Cancel
                 </button>
@@ -618,8 +725,11 @@ function Inventory() {
                 <button
                   type="submit"
                   className="inventory-v2-confirm"
+                  disabled={saving}
                 >
-                  Confirm {transactionType}
+                  {saving
+                    ? "Processing..."
+                    : `Confirm ${transactionType}`}
                 </button>
               </div>
 

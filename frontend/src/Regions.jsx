@@ -10,11 +10,9 @@ import {
   Users,
   UserRound,
   Map,
-  ArrowUpRight,
   Building2,
   Navigation,
-  Layers,
-  UsersRound
+  Layers
 } from "lucide-react";
 
 function Regions() {
@@ -786,6 +784,177 @@ function Regions() {
             font-size: 10px;
           }
         }
+
+        /* =========================================
+           REGIONS - DARK MODE
+        ========================================= */
+
+        .app.dark-mode .regions-page {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .region-stat {
+          background: #1d2c23;
+          border-color: #34483b;
+          box-shadow: none;
+        }
+
+        .app.dark-mode .region-stat p {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .region-stat h2 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .regions-section-header h2 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .regions-section-header p {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .regions-search {
+          background: #17251c;
+          border-color: #405747;
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .regions-search input {
+          background: transparent;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .regions-search input::placeholder {
+          color: #829488;
+        }
+
+        .app.dark-mode .region-card {
+          background: #1d2c23;
+          border-color: #34483b;
+          box-shadow: none;
+        }
+
+        .app.dark-mode .region-card:hover {
+          border-color: #568365;
+          box-shadow: 0 9px 24px rgba(0, 0, 0, .2);
+        }
+
+        .app.dark-mode .region-card-heading h3 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .region-card-heading span {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .region-actions button {
+          background: #293b30;
+          border-color: #405747;
+        }
+
+        .app.dark-mode .region-edit {
+          color: #91c69a;
+        }
+
+        .app.dark-mode .region-edit:hover {
+          background: #294333;
+        }
+
+        .app.dark-mode .region-delete {
+          color: #e28b8b;
+        }
+
+        .app.dark-mode .region-delete:hover {
+          background: #482626;
+        }
+
+        .app.dark-mode .region-area {
+          background: #17251c;
+        }
+
+        .app.dark-mode .region-info-label {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .region-area-text {
+          color: #c8d7cc;
+        }
+
+        .app.dark-mode .region-rep-avatar {
+          background: #294333;
+          color: #a5d2ae;
+        }
+
+        .app.dark-mode .region-rep-info span {
+          color: #91a397;
+        }
+
+        .app.dark-mode .region-rep-info strong {
+          color: #d8e7dc;
+        }
+
+        .app.dark-mode .region-customer-count strong {
+          color: #a5d2ae;
+        }
+
+        .app.dark-mode .region-customer-count span,
+        .app.dark-mode .region-progress-label {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .region-progress-track {
+          background: #34483b;
+        }
+
+        .app.dark-mode .regions-empty {
+          background: #1d2c23;
+          border-color: #405747;
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .regions-empty h3 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .region-modal {
+          background: #1d2c23;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .region-modal-header h2 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .region-modal-header p {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .region-modal-close {
+          background: #293b30;
+          color: #d8e7dc;
+        }
+
+        .app.dark-mode .region-form-group label {
+          color: #d0ddd2;
+        }
+
+        .app.dark-mode .region-form-group input {
+          background: #142019;
+          border-color: #405747;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .region-form-group input::placeholder {
+          color: #829488;
+        }
+
+        .app.dark-mode .region-cancel {
+          background: #293b30;
+          border-color: #405747;
+          color: #d8e7dc;
+        }
       `}</style>
 
       {/* Hero Section */}
@@ -812,7 +981,6 @@ function Regions() {
 
       {/* Statistics */}
       <section className="regions-stats">
-
         <div className="region-stat">
           <div className="region-stat-icon green">
             <MapPin size={22} />
@@ -840,7 +1008,11 @@ function Regions() {
           <div>
             <p>Representatives</p>
             <h2>
-              {new Set(regions.map((region) => region.representative.trim().toLowerCase())).size}
+              {new Set(
+                regions.map((region) =>
+                  region.representative.trim().toLowerCase()
+                )
+              ).size}
             </h2>
           </div>
         </div>
@@ -854,7 +1026,6 @@ function Regions() {
             <h2>{averageCustomers}</h2>
           </div>
         </div>
-
       </section>
 
       {/* Region List Header */}
@@ -877,12 +1048,14 @@ function Regions() {
 
       {/* Region Cards */}
       <section className="regions-grid">
-
         {filteredRegions.length > 0 ? (
           filteredRegions.map((region, index) => {
-            const progress = topRegion && topRegion.customers > 0
-              ? Math.round((region.customers / topRegion.customers) * 100)
-              : 0;
+            const progress =
+              topRegion && topRegion.customers > 0
+                ? Math.round(
+                    (region.customers / topRegion.customers) * 100
+                  )
+                : 0;
 
             const initials = region.representative
               .split(" ")
@@ -896,7 +1069,6 @@ function Regions() {
                 className={`region-card ${colors[index % colors.length]}`}
                 key={region.id}
               >
-
                 <div className="region-card-top">
                   <div className="region-card-heading">
                     <div className="region-symbol">
@@ -934,17 +1106,12 @@ function Regions() {
                     COVERED AREAS
                   </div>
 
-                  <div className="region-area-text">
-                    {region.area}
-                  </div>
+                  <div className="region-area-text">{region.area}</div>
                 </div>
 
                 <div className="region-card-bottom">
-
                   <div className="region-rep">
-                    <div className="region-rep-avatar">
-                      {initials}
-                    </div>
+                    <div className="region-rep-avatar">{initials}</div>
 
                     <div className="region-rep-info">
                       <span>SALES REPRESENTATIVE</span>
@@ -956,7 +1123,6 @@ function Regions() {
                     <strong>{region.customers}</strong>
                     <span>Customers</span>
                   </div>
-
                 </div>
 
                 <div className="region-progress-track">
@@ -970,7 +1136,6 @@ function Regions() {
                   <span>Customer coverage</span>
                   <span>{progress}% of leading region</span>
                 </div>
-
               </article>
             );
           })
@@ -978,10 +1143,11 @@ function Regions() {
           <div className="regions-empty">
             <Map size={38} />
             <h3>No regions found</h3>
-            <p>Try another search term or add a new distribution region.</p>
+            <p>
+              Try another search term or add a new distribution region.
+            </p>
           </div>
         )}
-
       </section>
 
       {/* Add / Edit Modal */}
@@ -995,15 +1161,12 @@ function Regions() {
           }}
         >
           <div className="region-modal">
-
             <div className="region-modal-header">
               <div>
                 <h2>
                   {editingRegion ? "Edit Region" : "Create New Region"}
                 </h2>
-                <p>
-                  Enter the distribution region details below.
-                </p>
+                <p>Enter the distribution region details below.</p>
               </div>
 
               <button
@@ -1016,7 +1179,6 @@ function Regions() {
             </div>
 
             <form onSubmit={handleSubmit}>
-
               <div className="region-form-group">
                 <label>Region Name</label>
                 <input
@@ -1079,12 +1241,10 @@ function Regions() {
                   {editingRegion ? "Update Region" : "Create Region"}
                 </button>
               </div>
-
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }

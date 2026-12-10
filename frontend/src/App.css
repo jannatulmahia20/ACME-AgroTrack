@@ -2405,3 +2405,317 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   ACME AGROTRACK - GLOBAL DARK MODE
+========================================= */
+
+/* Main application background and text */
+.app.dark-mode {
+  background: #111c17;
+  color: #e5eee7;
+}
+
+.app.dark-mode .main-content {
+  background: #111c17;
+  color: #e5eee7;
+}
+
+/* Top navigation */
+.app.dark-mode .topbar {
+  background: #1b2921;
+  border-bottom-color: #34483b;
+}
+
+.app.dark-mode .topbar h2 {
+  color: #e5eee7 !important;
+}
+
+.app.dark-mode .topbar p {
+  color: #a5b5a9 !important;
+}
+
+.app.dark-mode .icon-button {
+  background: #293b30;
+  color: #d8e7dc;
+}
+
+.app.dark-mode .icon-button:hover {
+  background: #365341;
+}
+
+.app.dark-mode .profile {
+  border-left-color: #34483b;
+}
+
+.app.dark-mode .profile strong {
+  color: #e5eee7;
+}
+
+.app.dark-mode .profile span {
+  color: #a5b5a9;
+}
+
+/* Dashboard background */
+.app.dark-mode .dashboard-body {
+  background: #111c17;
+}
+
+.app.dark-mode .page-heading h1 {
+  color: #e5eee7;
+}
+
+.app.dark-mode .page-heading p {
+  color: #a5b5a9;
+}
+
+.app.dark-mode .date-label {
+  background: #1d2c23;
+  border-color: #34483b;
+  color: #d8e7dc;
+}
+
+/* Dashboard summary cards */
+.app.dark-mode .stat-card,
+.app.dark-mode .panel {
+  background: #1d2c23;
+  border-color: #34483b;
+  color: #e5eee7;
+}
+
+.app.dark-mode .stat-card h2,
+.app.dark-mode .panel h3 {
+  color: #e5eee7;
+}
+
+.app.dark-mode .stat-card span,
+.app.dark-mode .panel > p,
+.app.dark-mode .activity-item p {
+  color: #a5b5a9;
+}
+
+.app.dark-mode .activity-item {
+  border-bottom-color: #34483b;
+}
+
+.app.dark-mode .chart-placeholder {
+  background: #17251c;
+  border-color: #405747;
+  color: #a5b5a9;
+}
+
+/* Products page */
+.app.dark-mode .products-page,
+.app.dark-mode .products-v2-page {
+  background: #111c17;
+  color: #e5eee7;
+}
+
+.app.dark-mode .products-heading h1,
+.app.dark-mode .products-v2-title-row h1,
+.app.dark-mode .products-v2-panel-heading h3 {
+  color: #e5eee7;
+}
+
+.app.dark-mode .products-heading p,
+.app.dark-mode .products-v2-heading > div > p {
+  color: #a5b5a9;
+}
+
+.app.dark-mode .product-summary-card,
+.app.dark-mode .products-table-panel,
+.app.dark-mode .products-v2-stat-card,
+.app.dark-mode .products-v2-panel {
+  background: #1d2c23;
+  border-color: #34483b;
+  color: #e5eee7;
+}
+
+.app.dark-mode .product-summary-card h2,
+.app.dark-mode .products-v2-stat-card h2,
+.app.dark-mode .products-v2-product-name strong,
+.app.dark-mode .products-v2-price,
+.app.dark-mode .products-v2-stock-number {
+  color: #e5eee7 !important;
+}
+
+.app.dark-mode .product-summary-card span,
+.app.dark-mode .products-v2-stat-top > span,
+.app.dark-mode .products-v2-stat-card > p,
+.app.dark-mode .products-v2-panel-heading p {
+  color: #a5b5a9;
+}
+
+/* Inventory page */
+.app.dark-mode .inventory-v2-page {
+  background: #111c17;
+  color: #e5eee7;
+}
+
+.app.dark-mode .inventory-v2-heading h1,
+.app.dark-mode .inventory-v2-stat-card h2,
+.app.dark-mode .inventory-v2-value-content h2,
+.app.dark-mode .inventory-v2-panel-heading h3,
+.app.dark-mode .inventory-v2-product-name strong,
+.app.dark-mode .inventory-v2-stock-number {
+  color: #e5eee7;
+}
+
+.app.dark-mode .inventory-v2-heading p,
+.app.dark-mode .inventory-v2-stat-top > span,
+.app.dark-mode .inventory-v2-stat-card p,
+.app.dark-mode .inventory-v2-panel-heading p {
+  color: #a5b5a9;
+}
+
+.app.dark-mode .inventory-v2-stat-card,
+.app.dark-mode .inventory-v2-panel {
+  background: #1d2c23;
+  border-color: #34483b;
+}
+
+.app.dark-mode .inventory-v2-value-card {
+  background: linear-gradient(110deg, #20392a, #1b2d22);
+  border-color: #34483b;
+}
+
+.app.dark-mode .inventory-v2-value-content > span,
+.app.dark-mode .inventory-v2-value-side span {
+  color: #b5c6b9;
+}
+
+/* Tables */
+.app.dark-mode .products-table th,
+.app.dark-mode .products-v2-table thead,
+.app.dark-mode .inventory-v2-table thead {
+  background: #26382c;
+}
+
+.app.dark-mode .products-table td,
+.app.dark-mode .products-v2-table td,
+.app.dark-mode .inventory-v2-table td {
+  color: #c8d7cc;
+  border-bottom-color: #34483b;
+}
+
+.app.dark-mode .products-table th,
+.app.dark-mode .products-v2-table th,
+.app.dark-mode .inventory-v2-table th {
+  color: #b5c6b9;
+}
+
+.app.dark-mode .products-table tbody tr:hover,
+.app.dark-mode .products-v2-table tbody tr:hover,
+.app.dark-mode .inventory-v2-table tbody tr:hover {
+  background: #26382c;
+}
+
+/* Search boxes and filters */
+.app.dark-mode .product-search,
+.app.dark-mode .products-v2-search,
+.app.dark-mode .products-v2-filter,
+.app.dark-mode .inventory-v2-search,
+.app.dark-mode .inventory-v2-filter {
+  background: #17251c;
+  border-color: #405747;
+  color: #c8d7cc;
+}
+
+.app.dark-mode .product-search input,
+.app.dark-mode .products-v2-search input,
+.app.dark-mode .products-v2-filter select,
+.app.dark-mode .inventory-v2-search input,
+.app.dark-mode .inventory-v2-filter select {
+  color: #e5eee7 !important;
+}
+
+.app.dark-mode input::placeholder {
+  color: #829488;
+}
+
+/* Modals */
+.app.dark-mode .product-modal,
+.app.dark-mode .products-v2-modal,
+.app.dark-mode .inventory-v2-modal {
+  background: #1d2c23;
+  color: #e5eee7;
+}
+
+.app.dark-mode .modal-heading h2,
+.app.dark-mode .products-v2-modal-heading h2,
+.app.dark-mode .inventory-v2-modal-heading h2 {
+  color: #e5eee7;
+}
+
+.app.dark-mode .modal-heading p,
+.app.dark-mode .products-v2-modal-heading p,
+.app.dark-mode .inventory-v2-modal-heading p {
+  color: #a5b5a9;
+}
+
+.app.dark-mode .product-modal label,
+.app.dark-mode .products-v2-field label,
+.app.dark-mode .inventory-v2-field label {
+  color: #d0ddd2;
+}
+
+.app.dark-mode .product-modal input,
+.app.dark-mode .product-modal select,
+.app.dark-mode .products-v2-field input,
+.app.dark-mode .products-v2-field select,
+.app.dark-mode .inventory-v2-field input {
+  background: #142019 !important;
+  border-color: #405747;
+  color: #e5eee7 !important;
+}
+
+.app.dark-mode .product-modal select option {
+  background: #142019;
+  color: #e5eee7;
+}
+
+.app.dark-mode .order-item-row {
+  background: #17251c;
+}
+
+.app.dark-mode .order-item-fields input,
+.app.dark-mode .order-item-fields select {
+  background: #142019;
+  color: #e5eee7;
+}
+
+.app.dark-mode .order-total {
+  background: #20392a;
+  color: #e5eee7;
+}
+
+/* Inventory modal */
+.app.dark-mode .inventory-v2-modal-heading {
+  border-bottom-color: #34483b;
+}
+
+.app.dark-mode .inventory-v2-close,
+.app.dark-mode .products-v2-close {
+  background: #293b30;
+  color: #d8e7dc;
+}
+
+.app.dark-mode .inventory-v2-cancel,
+.app.dark-mode .products-v2-cancel,
+.app.dark-mode .cancel-btn {
+  background: #293b30;
+  color: #d8e7dc;
+  border-color: #405747;
+}
+
+/* General text visibility */
+.app.dark-mode .products-v2-empty strong,
+.app.dark-mode .inventory-v2-empty strong {
+  color: #d8e7dc;
+}
+
+.app.dark-mode .products-v2-count,
+.app.dark-mode .inventory-v2-count {
+  background: #294333;
+  color: #b8e1c3;
+}

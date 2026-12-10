@@ -89,7 +89,14 @@ function Settings() {
     { name: "Notifications", icon: Bell }
   ];
 
-  const renderField = (label, name, value, onChange, placeholder, type = "text") => (
+  const renderField = (
+    label,
+    name,
+    value,
+    onChange,
+    placeholder,
+    type = "text"
+  ) => (
     <div className="settings-field">
       <label>{label}</label>
       <input
@@ -106,11 +113,17 @@ function Settings() {
     <div className="settings-page">
 
       <style>{`
+
+        /* =========================
+           SETTINGS - LIGHT MODE
+        ========================= */
+
         .settings-page {
           padding: 25px;
           min-height: 100%;
           background: #f8fafc;
           color: #263b30;
+          transition: background 0.25s ease, color 0.25s ease;
         }
 
         .settings-heading {
@@ -353,6 +366,164 @@ function Settings() {
           font-size: 13px;
         }
 
+        /* =========================
+           SETTINGS - DARK MODE
+        ========================= */
+
+        .app.dark-mode .settings-page {
+          background: #111c17;
+          color: #e5eee7;
+        }
+
+        /* Main heading */
+
+        .app.dark-mode .settings-heading h1 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .settings-heading p {
+          color: #a5b5a9;
+        }
+
+        /* Sidebar and content panels */
+
+        .app.dark-mode .settings-sidebar,
+        .app.dark-mode .settings-content {
+          background: #1d2c23;
+          border-color: #34483b;
+          box-shadow: none;
+        }
+
+        .app.dark-mode .settings-sidebar h3 {
+          color: #a5b5a9;
+        }
+
+        /* Settings navigation tabs */
+
+        .app.dark-mode .settings-tab {
+          color: #b5c5b9;
+        }
+
+        .app.dark-mode .settings-tab:hover {
+          background: #263b2e;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .settings-tab.active {
+          background: #294536;
+          color: #9bd4aa;
+        }
+
+        /* Content headings */
+
+        .app.dark-mode .settings-content-header {
+          border-bottom-color: #34483b;
+        }
+
+        .app.dark-mode .settings-content-header h2 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .settings-content-header p {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .settings-section-title {
+          color: #b8d9c0;
+        }
+
+        /* Form labels */
+
+        .app.dark-mode .settings-field label {
+          color: #c5d3c9;
+        }
+
+        /* Input fields and dropdowns */
+
+        .app.dark-mode .settings-field input,
+        .app.dark-mode .settings-field select {
+          background: #142019;
+          border-color: #405647;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .settings-field input::placeholder {
+          color: #829488;
+        }
+
+        .app.dark-mode .settings-field input:focus,
+        .app.dark-mode .settings-field select:focus {
+          border-color: #72b98a;
+          box-shadow: 0 0 0 3px rgba(114,185,138,.12);
+        }
+
+        .app.dark-mode .settings-field input:disabled {
+          background: #26352c;
+          color: #899b8e;
+        }
+
+        .app.dark-mode .settings-field select option {
+          background: #1d2c23;
+          color: #e5eee7;
+        }
+
+        /* Information box */
+
+        .app.dark-mode .settings-info-box {
+          background: #203b2b;
+          color: #a8d5b5;
+          border: 1px solid #345743;
+        }
+
+        /* Notifications */
+
+        .app.dark-mode .notification-item {
+          border-bottom-color: #34483b;
+        }
+
+        .app.dark-mode .notification-item strong {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .notification-item p {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .toggle-switch {
+          background: #52645a;
+        }
+
+        .app.dark-mode .toggle-switch.on {
+          background: #238653;
+        }
+
+        .app.dark-mode .toggle-switch::after {
+          background: #f0f7f1;
+        }
+
+        /* Footer */
+
+        .app.dark-mode .settings-footer {
+          border-top-color: #34483b;
+        }
+
+        .app.dark-mode .settings-saved {
+          color: #8fcf9f;
+        }
+
+        .app.dark-mode .settings-save-btn {
+          background: #176b45;
+          color: white;
+        }
+
+        .app.dark-mode .settings-save-btn:hover {
+          background: #218557;
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
         @media(max-width: 800px) {
           .settings-layout {
             grid-template-columns: 1fr;
@@ -387,17 +558,22 @@ function Settings() {
             padding: 10px;
           }
         }
+
       `}</style>
 
       {/* Page Heading */}
+
       <div className="settings-heading">
         <h1>System Settings</h1>
-        <p>Manage company information, profile and application preferences.</p>
+        <p>
+          Manage company information, profile and application preferences.
+        </p>
       </div>
 
       <div className="settings-layout">
 
         {/* Settings Sidebar */}
+
         <div className="settings-sidebar">
           <h3>SETTINGS MENU</h3>
 
@@ -407,7 +583,9 @@ function Settings() {
             return (
               <button
                 key={tab.name}
-                className={`settings-tab ${activeTab === tab.name ? "active" : ""}`}
+                className={`settings-tab ${
+                  activeTab === tab.name ? "active" : ""
+                }`}
                 onClick={() => setActiveTab(tab.name)}
               >
                 <Icon size={18} />
@@ -418,21 +596,61 @@ function Settings() {
         </div>
 
         {/* Settings Content */}
+
         <div className="settings-content">
+
+          {/* Company */}
 
           {activeTab === "Company" && (
             <>
               <div className="settings-content-header">
                 <h2>Company Information</h2>
-                <p>Manage your organization's basic information.</p>
+                <p>
+                  Manage your organization's basic information.
+                </p>
               </div>
 
               <div className="settings-form-grid">
-                {renderField("Company Name", "name", company.name, updateCompany, "Enter company name")}
-                {renderField("Company Email", "email", company.email, updateCompany, "Enter company email", "email")}
-                {renderField("Phone Number", "phone", company.phone, updateCompany, "Enter phone number")}
-                {renderField("Website", "website", company.website, updateCompany, "Enter website")}
-                {renderField("Business Address", "address", company.address, updateCompany, "Enter business address")}
+                {renderField(
+                  "Company Name",
+                  "name",
+                  company.name,
+                  updateCompany,
+                  "Enter company name"
+                )}
+
+                {renderField(
+                  "Company Email",
+                  "email",
+                  company.email,
+                  updateCompany,
+                  "Enter company email",
+                  "email"
+                )}
+
+                {renderField(
+                  "Phone Number",
+                  "phone",
+                  company.phone,
+                  updateCompany,
+                  "Enter phone number"
+                )}
+
+                {renderField(
+                  "Website",
+                  "website",
+                  company.website,
+                  updateCompany,
+                  "Enter website"
+                )}
+
+                {renderField(
+                  "Business Address",
+                  "address",
+                  company.address,
+                  updateCompany,
+                  "Enter business address"
+                )}
               </div>
 
               <div className="settings-info-box">
@@ -445,17 +663,42 @@ function Settings() {
             </>
           )}
 
+          {/* Admin Profile */}
+
           {activeTab === "Admin Profile" && (
             <>
               <div className="settings-content-header">
                 <h2>Administrator Profile</h2>
-                <p>Manage the administrator's account information.</p>
+                <p>
+                  Manage the administrator's account information.
+                </p>
               </div>
 
               <div className="settings-form-grid">
-                {renderField("Full Name", "name", admin.name, updateAdmin, "Enter full name")}
-                {renderField("Email Address", "email", admin.email, updateAdmin, "Enter email", "email")}
-                {renderField("Account Role", "role", admin.role, updateAdmin, "Account role")}
+                {renderField(
+                  "Full Name",
+                  "name",
+                  admin.name,
+                  updateAdmin,
+                  "Enter full name"
+                )}
+
+                {renderField(
+                  "Email Address",
+                  "email",
+                  admin.email,
+                  updateAdmin,
+                  "Enter email",
+                  "email"
+                )}
+
+                {renderField(
+                  "Account Role",
+                  "role",
+                  admin.role,
+                  updateAdmin,
+                  "Account role"
+                )}
               </div>
 
               <div className="settings-info-box">
@@ -468,18 +711,26 @@ function Settings() {
             </>
           )}
 
+          {/* Preferences */}
+
           {activeTab === "Preferences" && (
             <>
               <div className="settings-content-header">
                 <h2>System Preferences</h2>
-                <p>Customize how information appears in the application.</p>
+                <p>
+                  Customize how information appears in the application.
+                </p>
               </div>
 
               <div className="settings-form-grid">
 
                 <div className="settings-field">
                   <label>Currency</label>
-                  <select name="currency" value={preferences.currency} onChange={updatePreferences}>
+                  <select
+                    name="currency"
+                    value={preferences.currency}
+                    onChange={updatePreferences}
+                  >
                     <option>BDT (৳)</option>
                     <option>USD ($)</option>
                     <option>EUR (€)</option>
@@ -488,7 +739,11 @@ function Settings() {
 
                 <div className="settings-field">
                   <label>Language</label>
-                  <select name="language" value={preferences.language} onChange={updatePreferences}>
+                  <select
+                    name="language"
+                    value={preferences.language}
+                    onChange={updatePreferences}
+                  >
                     <option>English</option>
                     <option>Bangla</option>
                   </select>
@@ -496,7 +751,11 @@ function Settings() {
 
                 <div className="settings-field">
                   <label>Date Format</label>
-                  <select name="dateFormat" value={preferences.dateFormat} onChange={updatePreferences}>
+                  <select
+                    name="dateFormat"
+                    value={preferences.dateFormat}
+                    onChange={updatePreferences}
+                  >
                     <option>DD/MM/YYYY</option>
                     <option>MM/DD/YYYY</option>
                     <option>YYYY-MM-DD</option>
@@ -505,7 +764,11 @@ function Settings() {
 
                 <div className="settings-field">
                   <label>Time Zone</label>
-                  <select name="timezone" value={preferences.timezone} onChange={updatePreferences}>
+                  <select
+                    name="timezone"
+                    value={preferences.timezone}
+                    onChange={updatePreferences}
+                  >
                     <option>Asia/Dhaka</option>
                     <option>UTC</option>
                     <option>Asia/Kolkata</option>
@@ -524,11 +787,15 @@ function Settings() {
             </>
           )}
 
+          {/* Notifications */}
+
           {activeTab === "Notifications" && (
             <>
               <div className="settings-content-header">
                 <h2>Notification Preferences</h2>
-                <p>Choose which types of notifications you want to enable.</p>
+                <p>
+                  Choose which types of notifications you want to enable.
+                </p>
               </div>
 
               <div className="notification-list">
@@ -536,14 +803,19 @@ function Settings() {
                 <div className="notification-item">
                   <div>
                     <strong>Sales Order Notifications</strong>
-                    <p>Receive alerts when new sales orders are created.</p>
+                    <p>
+                      Receive alerts when new sales orders are created.
+                    </p>
                   </div>
+
                   <button
                     type="button"
                     role="switch"
                     aria-checked={notifications.orders}
                     aria-label="Sales Order Notifications"
-                    className={`toggle-switch ${notifications.orders ? "on" : ""}`}
+                    className={`toggle-switch ${
+                      notifications.orders ? "on" : ""
+                    }`}
                     onClick={() => updateNotifications("orders")}
                   />
                 </div>
@@ -551,14 +823,19 @@ function Settings() {
                 <div className="notification-item">
                   <div>
                     <strong>Inventory Alerts</strong>
-                    <p>Get notified when products reach low stock levels.</p>
+                    <p>
+                      Get notified when products reach low stock levels.
+                    </p>
                   </div>
+
                   <button
                     type="button"
                     role="switch"
                     aria-checked={notifications.inventory}
                     aria-label="Inventory Alerts"
-                    className={`toggle-switch ${notifications.inventory ? "on" : ""}`}
+                    className={`toggle-switch ${
+                      notifications.inventory ? "on" : ""
+                    }`}
                     onClick={() => updateNotifications("inventory")}
                   />
                 </div>
@@ -566,14 +843,19 @@ function Settings() {
                 <div className="notification-item">
                   <div>
                     <strong>Customer Updates</strong>
-                    <p>Receive notifications about customer information changes.</p>
+                    <p>
+                      Receive notifications about customer information changes.
+                    </p>
                   </div>
+
                   <button
                     type="button"
                     role="switch"
                     aria-checked={notifications.customers}
                     aria-label="Customer Updates"
-                    className={`toggle-switch ${notifications.customers ? "on" : ""}`}
+                    className={`toggle-switch ${
+                      notifications.customers ? "on" : ""
+                    }`}
                     onClick={() => updateNotifications("customers")}
                   />
                 </div>
@@ -581,14 +863,19 @@ function Settings() {
                 <div className="notification-item">
                   <div>
                     <strong>Report Notifications</strong>
-                    <p>Receive updates when business reports are available.</p>
+                    <p>
+                      Receive updates when business reports are available.
+                    </p>
                   </div>
+
                   <button
                     type="button"
                     role="switch"
                     aria-checked={notifications.reports}
                     aria-label="Report Notifications"
-                    className={`toggle-switch ${notifications.reports ? "on" : ""}`}
+                    className={`toggle-switch ${
+                      notifications.reports ? "on" : ""
+                    }`}
                     onClick={() => updateNotifications("reports")}
                   />
                 </div>
@@ -598,6 +885,7 @@ function Settings() {
           )}
 
           {/* Save Button */}
+
           <div className="settings-footer">
 
             {saved && (
@@ -607,7 +895,10 @@ function Settings() {
               </span>
             )}
 
-            <button className="settings-save-btn" onClick={handleSave}>
+            <button
+              className="settings-save-btn"
+              onClick={handleSave}
+            >
               <Save size={17} />
               Save Changes
             </button>

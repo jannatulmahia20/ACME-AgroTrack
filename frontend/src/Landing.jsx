@@ -1,7 +1,6 @@
 
 import { useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
   BarChart3,
   Boxes,
@@ -13,17 +12,17 @@ import {
   ShieldCheck,
   Menu,
   X,
-  Sun,
-  Moon,
   Leaf,
   CheckCircle2
 } from "lucide-react";
 
 import "./Landing.css";
 
-function Landing({ onEnter = () => {} }) {
+function Landing({
+  onEnter = () => {},
+  darkMode = false
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
 
   const features = [
     {
@@ -104,15 +103,6 @@ function Landing({ onEnter = () => {} }) {
         </div>
 
         <div className="lp-nav-actions">
-          <button
-            className="lp-theme-toggle"
-            onClick={() => setDarkMode(!darkMode)}
-            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-            title={darkMode ? "Light mode" : "Dark mode"}
-          >
-            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-
           <button className="lp-nav-login" onClick={onEnter}>
             Get Started <ArrowUpRight size={16} />
           </button>
@@ -149,8 +139,6 @@ function Landing({ onEnter = () => {} }) {
             A connected platform for managing products, customers,
             sales, inventory and distribution — all in one place.
           </p>
-
-          
 
           <div className="lp-hero-note">
             <ShieldCheck size={17} />
@@ -242,8 +230,6 @@ function Landing({ onEnter = () => {} }) {
             Explore a smarter way to manage agricultural products,
             customers, inventory and sales.
           </p>
-
-        
         </div>
 
         <div className="lp-cta-icon">

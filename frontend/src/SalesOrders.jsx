@@ -11,7 +11,6 @@ import {
 
 const API_URL = "http://127.0.0.1:8000/api";
 
-// Attach JWT access token to authenticated API requests.
 const getAuthConfig = () => ({
   headers: {
     Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
@@ -53,7 +52,6 @@ function SalesOrders() {
     return err.message || "Something went wrong.";
   };
 
-  // Load customers, products and orders from PostgreSQL
   const loadData = async () => {
     try {
       setLoading(true);
@@ -86,7 +84,6 @@ function SalesOrders() {
     loadData();
   }, []);
 
-  // Calculate order total using product prices
   const getTotal = (items) =>
     items.reduce((total, item) => {
       const product = products.find(
@@ -101,21 +98,18 @@ function SalesOrders() {
       );
     }, 0);
 
-  // Calculate total quantity across all products
   const getTotalQuantity = (items) =>
     items.reduce(
       (total, item) => total + Number(item.quantity),
       0
     );
 
-  // Search orders
   const filteredOrders = orders.filter((order) =>
     `${order.order_id} ${order.customer_name} ${order.status}`
       .toLowerCase()
       .includes(searchTerm.toLowerCase())
   );
 
-  // Open new order form
   const openAddForm = () => {
     setEditingId(null);
     setCustomerId("");
@@ -125,7 +119,6 @@ function SalesOrders() {
     setShowForm(true);
   };
 
-  // Add another product
   const addOrderItem = () => {
     setOrderItems((current) => [
       ...current,
@@ -133,7 +126,6 @@ function SalesOrders() {
     ]);
   };
 
-  // Update order item
   const updateOrderItem = (index, field, value) => {
     setOrderItems((current) =>
       current.map((item, i) =>
@@ -144,14 +136,12 @@ function SalesOrders() {
     );
   };
 
-  // Remove product from order
   const removeOrderItem = (index) => {
     setOrderItems((current) =>
       current.filter((_, i) => i !== index)
     );
   };
 
-  // Create or update sales order
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -204,14 +194,12 @@ function SalesOrders() {
       setError("");
 
       if (editingId) {
-        // Update order with JWT authentication
         await axios.patch(
           `${API_URL}/sales-orders/${editingId}/`,
           payload,
           getAuthConfig()
         );
       } else {
-        // Create order with JWT authentication
         await axios.post(
           `${API_URL}/sales-orders/`,
           payload,
@@ -233,7 +221,6 @@ function SalesOrders() {
     }
   };
 
-  // Edit order
   const handleEdit = (order) => {
     setEditingId(order.id);
     setCustomerId(String(order.customer));
@@ -250,7 +237,6 @@ function SalesOrders() {
     setShowForm(true);
   };
 
-  // Delete order
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this order?")) {
       return;
@@ -259,7 +245,6 @@ function SalesOrders() {
     try {
       setError("");
 
-      // Delete order with JWT authentication
       await axios.delete(
         `${API_URL}/sales-orders/${id}/`,
         getAuthConfig()
@@ -273,23 +258,178 @@ function SalesOrders() {
     }
   };
 
-  // Count orders by status
   const getStatusCount = (status) =>
     orders.filter(
       (order) => order.status === status
     ).length;
 
-  // Format date
   const formatDate = (date) => {
     if (!date) return "-";
-
     return new Date(date).toLocaleDateString("en-GB");
   };
 
   return (
-    <div className="products-page">
+    <div className="products-page sales-orders-page">
+
+      <style>{`
+        /* Sales Orders Dark Mode */
+
+        .app.dark-mode .sales-orders-page {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .sales-orders-page .products-heading h1,
+        .app.dark-mode .sales-orders-page .products-table-heading h3 {
+          color: #e5eee7 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .products-heading p,
+        .app.dark-mode .sales-orders-page .products-table-heading p {
+          color: #a5b5a9 !important;
+        }
+
+        /* Summary cards */
+
+        .app.dark-mode .sales-orders-page .product-summary-card {
+          background: #1d2c23 !important;
+          border-color: #34483b !important;
+          color: #e5eee7 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .product-summary-card span {
+          color: #a5b5a9 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .product-summary-card h2 {
+          color: #f0f7f1 !important;
+        }
+
+        /* Table panel */
+
+        .app.dark-mode .sales-orders-page .products-table-panel {
+          background: #1d2c23 !important;
+          border-color: #34483b !important;
+        }
+
+        .app.dark-mode .sales-orders-page .products-table {
+          color: #e5eee7 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .products-table thead th {
+          background: #263b2e !important;
+          color: #c5d8ca !important;
+          border-color: #34483b !important;
+        }
+
+        .app.dark-mode .sales-orders-page .products-table tbody td {
+          color: #dce9df !important;
+          border-color: #34483b !important;
+        }
+
+        /* Fix customer name visibility */
+
+        .app.dark-mode .sales-orders-page .products-table td.product-name {
+          color: #a9d9b5 !important;
+          font-weight: 600;
+        }
+
+        /* Search field */
+
+        .app.dark-mode .sales-orders-page .product-search {
+          background: #142019 !important;
+          border-color: #405647 !important;
+          color: #c5d8ca !important;
+        }
+
+        .app.dark-mode .sales-orders-page .product-search input {
+          background: transparent !important;
+          background-color: transparent !important;
+          color: #f0f7f1 !important;
+          border: none !important;
+          box-shadow: none !important;
+          outline: none !important;
+        }
+
+        .app.dark-mode .sales-orders-page .product-search input::placeholder {
+          color: #8fa397 !important;
+          opacity: 1;
+        }
+
+        .app.dark-mode .sales-orders-page .product-search svg {
+          color: #a5b5a9 !important;
+        }
+
+        /* Table action buttons */
+
+        .app.dark-mode .sales-orders-page .product-actions button {
+          background: #263b2e !important;
+          color: #c5d8ca !important;
+          border: 1px solid #405647 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .product-actions button:hover {
+          background: #34523e !important;
+          color: #ffffff !important;
+        }
+
+        /* Modal */
+
+        .app.dark-mode .sales-orders-page .product-modal {
+          background: #1d2c23 !important;
+          border: 1px solid #405647 !important;
+          color: #e5eee7 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .modal-heading h2,
+        .app.dark-mode .sales-orders-page .modal-heading p,
+        .app.dark-mode .sales-orders-page .product-modal label {
+          color: #e5eee7 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .product-modal input,
+        .app.dark-mode .sales-orders-page .product-modal select {
+          background: #142019 !important;
+          color: #f0f7f1 !important;
+          border: 1px solid #405647 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .product-modal select option {
+          background: #1d2c23;
+          color: #f0f7f1;
+        }
+
+        .app.dark-mode .sales-orders-page .product-modal input::placeholder {
+          color: #8fa397 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .close-modal {
+          color: #c5d8ca !important;
+        }
+
+        .app.dark-mode .sales-orders-page .order-total {
+          background: #263b2e !important;
+          color: #e5eee7 !important;
+          border-color: #405647 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .order-total strong {
+          color: #a9d9b5 !important;
+        }
+
+        .app.dark-mode .sales-orders-page .order-items-heading label {
+          color: #e5eee7 !important;
+        }
+
+        /* Error messages */
+
+        .app.dark-mode .sales-orders-page .sales-error {
+          background: #482626 !important;
+          color: #ffaaaa !important;
+        }
+      `}</style>
 
       {/* Page Heading */}
+
       <div className="products-heading">
         <div>
           <h1>Sales Orders</h1>
@@ -307,8 +447,8 @@ function SalesOrders() {
       </div>
 
       {/* Summary Cards */}
-      <div className="product-summary">
 
+      <div className="product-summary">
         <div className="product-summary-card">
           <span>Total Orders</span>
           <h2>{orders.length}</h2>
@@ -328,12 +468,13 @@ function SalesOrders() {
           <span>Delivered</span>
           <h2>{getStatusCount("Delivered")}</h2>
         </div>
-
       </div>
 
       {/* Error Message */}
+
       {error && (
         <div
+          className="sales-error"
           style={{
             color: "#dc2626",
             background: "#fee2e2",
@@ -347,8 +488,8 @@ function SalesOrders() {
       )}
 
       {/* Orders Table */}
-      <div className="products-table-panel">
 
+      <div className="products-table-panel">
         <div className="products-table-heading">
           <div>
             <h3>Order List</h3>
@@ -361,17 +502,13 @@ function SalesOrders() {
             <input
               placeholder="Search orders..."
               value={searchTerm}
-              onChange={(e) =>
-                setSearchTerm(e.target.value)
-              }
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
         </div>
 
         <div className="table-wrapper">
-
           <table className="products-table">
-
             <thead>
               <tr>
                 <th>Order ID</th>
@@ -385,54 +522,35 @@ function SalesOrders() {
             </thead>
 
             <tbody>
-
               {loading ? (
                 <tr>
-                  <td
-                    colSpan="7"
-                    style={{
-                      textAlign: "center",
-                      padding: "30px",
-                    }}
-                  >
+                  <td colSpan="7" style={{ textAlign: "center", padding: "30px" }}>
                     Loading sales orders...
                   </td>
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
-
                   <tr key={order.id}>
-
                     <td>{order.order_id}</td>
 
                     <td className="product-name">
                       {order.customer_name}
                     </td>
 
-                    <td>
-                      {formatDate(order.order_date)}
-                    </td>
+                    <td>{formatDate(order.order_date)}</td>
 
-                    {/* Total quantity, not product count */}
-                    <td>
-                      {getTotalQuantity(order.items)}
-                    </td>
+                    <td>{getTotalQuantity(order.items)}</td>
+
+                    <td>{formatCurrency(order.total_amount)}</td>
 
                     <td>
-                      {formatCurrency(order.total_amount)}
-                    </td>
-
-                    <td>
-                      <span
-                        className={`stock-status ${order.status.toLowerCase()}`}
-                      >
+                      <span className={`stock-status ${order.status.toLowerCase()}`}>
                         {order.status}
                       </span>
                     </td>
 
                     <td>
                       <div className="product-actions">
-
                         <button
                           onClick={() => handleEdit(order)}
                           aria-label="Edit order"
@@ -446,53 +564,34 @@ function SalesOrders() {
                         >
                           <Trash2 size={16} />
                         </button>
-
                       </div>
                     </td>
-
                   </tr>
-
                 ))
               )}
 
               {!loading && filteredOrders.length === 0 && (
                 <tr>
-                  <td
-                    colSpan="7"
-                    style={{
-                      textAlign: "center",
-                      padding: "30px",
-                    }}
-                  >
+                  <td colSpan="7" style={{ textAlign: "center", padding: "30px" }}>
                     No orders found.
                   </td>
                 </tr>
               )}
-
             </tbody>
-
           </table>
-
         </div>
-
       </div>
 
       {/* Create / Edit Order Modal */}
+
       {showForm && (
-
         <div className="modal-overlay">
-
           <div className="product-modal sales-order-modal">
-
             <div className="modal-heading">
-
               <div>
                 <h2>
-                  {editingId
-                    ? "Edit Sales Order"
-                    : "Create New Order"}
+                  {editingId ? "Edit Sales Order" : "Create New Order"}
                 </h2>
-
                 <p>Enter customer and order details.</p>
               </div>
 
@@ -503,33 +602,23 @@ function SalesOrders() {
               >
                 <X size={20} />
               </button>
-
             </div>
 
             <form onSubmit={handleSubmit}>
-
               <label>Select Customer</label>
 
               <select
                 required
                 value={customerId}
-                onChange={(e) =>
-                  setCustomerId(e.target.value)
-                }
+                onChange={(e) => setCustomerId(e.target.value)}
               >
-                <option value="">
-                  Choose a customer
-                </option>
+                <option value="">Choose a customer</option>
 
                 {customers.map((customer) => (
-                  <option
-                    key={customer.id}
-                    value={customer.id}
-                  >
+                  <option key={customer.id} value={customer.id}>
                     {customer.name}
                   </option>
                 ))}
-
               </select>
 
               {customers.length === 0 && (
@@ -539,7 +628,6 @@ function SalesOrders() {
               )}
 
               <div className="order-items-heading">
-
                 <label>Order Products</label>
 
                 <button
@@ -550,57 +638,36 @@ function SalesOrders() {
                   <Plus size={15} />
                   Add Product
                 </button>
-
               </div>
 
               {orderItems.map((item, index) => {
-
                 const product = products.find(
-                  (p) =>
-                    String(p.id) === String(item.productId)
+                  (p) => String(p.id) === String(item.productId)
                 );
 
                 return (
-
-                  <div
-                    className="order-item-row"
-                    key={index}
-                  >
-
+                  <div className="order-item-row" key={index}>
                     <div className="order-item-fields">
-
                       <label>Product</label>
 
                       <select
                         required
                         value={item.productId}
                         onChange={(e) =>
-                          updateOrderItem(
-                            index,
-                            "productId",
-                            e.target.value
-                          )
+                          updateOrderItem(index, "productId", e.target.value)
                         }
                       >
-                        <option value="">
-                          Select product
-                        </option>
+                        <option value="">Select product</option>
 
                         {products.map((p) => (
-                          <option
-                            key={p.id}
-                            value={p.id}
-                          >
+                          <option key={p.id} value={p.id}>
                             {p.name}
                           </option>
                         ))}
-
                       </select>
-
                     </div>
 
                     <div className="order-item-fields">
-
                       <label>Quantity</label>
 
                       <input
@@ -610,46 +677,33 @@ function SalesOrders() {
                         step="1"
                         value={item.quantity}
                         onChange={(e) =>
-                          updateOrderItem(
-                            index,
-                            "quantity",
-                            e.target.value
-                          )
+                          updateOrderItem(index, "quantity", e.target.value)
                         }
                       />
-
                     </div>
 
                     <div className="order-item-fields">
-
                       <label>Unit Price</label>
 
                       <input
                         readOnly
                         value={
-                          product
-                            ? formatCurrency(product.price)
-                            : ""
+                          product ? formatCurrency(product.price) : ""
                         }
                         placeholder="Auto"
                       />
-
                     </div>
 
                     <button
                       type="button"
                       className="remove-item-btn"
-                      onClick={() =>
-                        removeOrderItem(index)
-                      }
+                      onClick={() => removeOrderItem(index)}
                       disabled={orderItems.length === 1}
                       aria-label="Remove product"
                     >
                       <Trash2 size={17} />
                     </button>
-
                   </div>
-
                 );
               })}
 
@@ -660,22 +714,15 @@ function SalesOrders() {
               )}
 
               <div className="order-total">
-
                 <span>Order Total</span>
-
-                <strong>
-                  {formatCurrency(getTotal(orderItems))}
-                </strong>
-
+                <strong>{formatCurrency(getTotal(orderItems))}</strong>
               </div>
 
               <label>Order Status</label>
 
               <select
                 value={orderStatus}
-                onChange={(e) =>
-                  setOrderStatus(e.target.value)
-                }
+                onChange={(e) => setOrderStatus(e.target.value)}
               >
                 <option>Pending</option>
                 <option>Processing</option>
@@ -690,7 +737,6 @@ function SalesOrders() {
               )}
 
               <div className="modal-actions">
-
                 <button
                   type="button"
                   className="cancel-btn"
@@ -715,17 +761,11 @@ function SalesOrders() {
                       ? "Update Order"
                       : "Save Order"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 }

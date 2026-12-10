@@ -610,3 +610,148 @@
     }
   }
   
+/* =========================================
+   ACME AGROTRACK - DASHBOARD DARK MODE
+========================================= */
+
+.app.dark-mode .dash-page {
+  --dash-bg: #111c17;
+  --dash-surface: #1d2c23;
+  --dash-text: #e5eee7;
+  --dash-muted: #a5b5a9;
+  --dash-border: #34483b;
+  --dash-green: #8fc49a;
+  --dash-green-dark: #d8e7dc;
+}
+
+/* Dashboard heading */
+.app.dark-mode .dash-heading h2 {
+  color: #e5eee7 !important;
+}
+
+.app.dark-mode .dash-heading p {
+  color: #a5b5a9 !important;
+}
+
+.app.dark-mode .dash-date {
+  background: #26382c;
+  border-color: #405747;
+  color: #d8e7dc;
+}
+
+/* Statistics cards */
+.app.dark-mode .dash-stat-card {
+  background: #1d2c23;
+  border-color: #34483b;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.app.dark-mode .dash-stat-card span {
+  color: #b5c6b9;
+}
+
+.app.dark-mode .dash-stat-card h3 {
+  color: #e5eee7;
+}
+
+.app.dark-mode .dash-stat-card small {
+  color: #91c69a;
+}
+
+/* Dashboard panels */
+.app.dark-mode .dash-panel {
+  background: #1d2c23;
+  border-color: #34483b;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.app.dark-mode .dash-panel-heading h3 {
+  color: #e5eee7;
+}
+
+.app.dark-mode .dash-panel-heading p {
+  color: #a5b5a9;
+}
+
+.app.dark-mode .dash-panel-heading > button {
+  color: #91c69a;
+}
+
+/* Chart label */
+.app.dark-mode .dash-chart-label {
+  background: #293d30;
+  color: #c6e2cb;
+}
+
+/* Chart axis labels and grid */
+.app.dark-mode .dash-chart text {
+  fill: #a5b5a9;
+}
+
+.app.dark-mode .dash-chart line {
+  stroke: #405747;
+}
+
+/* Recent activity */
+.app.dark-mode .dash-activity-item {
+  border-bottom-color: #34483b;
+}
+
+.app.dark-mode .dash-activity-item strong {
+  color: #e5eee7;
+}
+
+.app.dark-mode .dash-activity-item p {
+  color: #a5b5a9;
+}
+
+.app.dark-mode .dash-activity-item > small {
+  color: #91a397;
+}
+
+/* Recent orders table */
+.app.dark-mode .dash-table th {
+  background: #26382c;
+  color: #c1d1c5;
+}
+
+.app.dark-mode .dash-table td {
+  color: #c8d7cc;
+  border-bottom-color: #34483b;
+}
+
+.app.dark-mode .dash-table td:first-child,
+.app.dark-mode .dash-table td:nth-child(3) {
+  color: #a5d2ae;
+}
+
+.app.dark-mode .dash-table tbody tr:hover {
+  background: #26382c;
+}
+
+/* Low stock alerts */
+.app.dark-mode .dash-alert-panel {
+  background: #1d2c23;
+}
+
+.app.dark-mode .dash-alert-item {
+  border-bottom-color: #34483b;
+}
+
+.app.dark-mode .dash-alert-info strong {
+  color: #e5eee7;
+}
+
+.app.dark-mode .dash-alert-info span {
+  color: #d6a078;
+}
+
+.app.dark-mode .dash-alert-icon {
+  background: #3a3022;
+  color: #e0b778;
+}
+
+/* Dashboard footer */
+.app.dark-mode .dash-footer-note {
+  color: #91a397;
+}

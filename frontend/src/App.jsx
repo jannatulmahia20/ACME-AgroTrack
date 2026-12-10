@@ -1,6 +1,6 @@
 
 import "./App.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import Dashboard from "./Dashboard";
 import Products from "./Products";
@@ -24,16 +24,106 @@ import {
   Settings as SettingsIcon,
   Bell,
   Search,
-  LogOut
+  LogOut,
+  Sun,
+  Moon
 } from "lucide-react";
+
+const API_URL = "http://127.0.0.1:8000/api";
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
-  const [currentView, setCurrentView] = useState("landing");
+  const [currentView, setCurrentView] = useState("checking");
   const [currentUser, setCurrentUser] = useState(null);
+
+  // Restore saved theme preference
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem("acme_dark_mode") === "true"
+  );
+
+  // Toggle and save theme
+  const handleThemeToggle = () => {
+    setDarkMode((previousMode) => {
+      const newMode = !previousMode;
+      localStorage.setItem("acme_dark_mode", String(newMode));
+      return newMode;
+    });
+  };
+
+  // Restore login session after refreshing the browser
+  useEffect(() => {
+    const restoreSession = async () => {
+      const accessToken = localStorage.getItem("accessToken");
+      const refreshToken = localStorage.getItem("refreshToken");
+
+      if (!accessToken || !refreshToken) {
+        setCurrentView("landing");
+        return;
+      }
+
+      try {
+        let token = accessToken;
+
+        let profileResponse = await fetch(`${API_URL}/profile/`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!profileResponse.ok) {
+          const refreshResponse = await fetch(`${API_URL}/token/refresh/`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              refresh: refreshToken,
+            }),
+          });
+
+          if (!refreshResponse.ok) {
+            localStorage.removeItem("accessToken");
+            localStorage.removeItem("refreshToken");
+            setCurrentView("landing");
+            return;
+          }
+
+          const refreshData = await refreshResponse.json();
+
+          token = refreshData.access;
+          localStorage.setItem("accessToken", token);
+
+          profileResponse = await fetch(`${API_URL}/profile/`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+        }
+
+        if (!profileResponse.ok) {
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+          setCurrentView("landing");
+          return;
+        }
+
+        const profile = await profileResponse.json();
+
+        setCurrentUser(profile);
+        setCurrentView("dashboard");
+
+      } catch (error) {
+        console.error("Session restoration error:", error);
+        setCurrentView("landing");
+      }
+    };
+
+    restoreSession();
+  }, []);
 
   const handleLoginSuccess = (profile) => {
     setCurrentUser(profile);
+    setActivePage("Dashboard");
     setCurrentView("dashboard");
   };
 
@@ -46,20 +136,34 @@ function App() {
     setCurrentView("landing");
   };
 
+  if (currentView === "checking") {
+    return (
+      <div style={{ padding: "40px", textAlign: "center" }}>
+        Checking your session...
+      </div>
+    );
+  }
+
   if (currentView === "landing") {
     return (
-      <Landing onEnter={() => setCurrentView("auth")} />
+      <Landing
+        onEnter={() => setCurrentView("auth")}
+        darkMode={darkMode}
+      />
     );
   }
 
   if (currentView === "auth") {
     return (
-      <Auth onLoginSuccess={handleLoginSuccess} />
+      <Auth
+  onLoginSuccess={handleLoginSuccess}
+  darkMode={darkMode}
+/>
     );
   }
 
   return (
-    <div className="app">
+    <div className={`app ${darkMode ? "dark-mode" : "light-mode"}`}>
 
       {/* Sidebar */}
       <aside className="sidebar">
@@ -161,6 +265,17 @@ function App() {
           </div>
 
           <div className="topbar-actions">
+
+          {activePage === "Dashboard" && (
+  <button
+    className="icon-button"
+    onClick={handleThemeToggle}
+    title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+    aria-label={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+  >
+    {darkMode ? <Sun size={19} /> : <Moon size={19} />}
+  </button>
+)}
 
             <button className="icon-button">
               <Search size={19} />

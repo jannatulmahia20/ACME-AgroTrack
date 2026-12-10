@@ -1,7 +1,13 @@
 
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { Search, Plus, Pencil, Trash2, X } from "lucide-react";
+import {
+  Search,
+  Plus,
+  Pencil,
+  Trash2,
+  X
+} from "lucide-react";
 
 const API_URL = "http://127.0.0.1:8000/api/customers/";
 
@@ -32,8 +38,14 @@ function Customers() {
       const response = await axios.get(API_URL, getAuthConfig());
       setCustomers(response.data);
     } catch (error) {
-      console.error("Error fetching customers:", error.response?.data || error);
-      alert("Could not load customers. Please check your login and backend.");
+      console.error(
+        "Error fetching customers:",
+        error.response?.data || error
+      );
+
+      alert(
+        "Could not load customers. Please check your login and backend."
+      );
     } finally {
       setLoading(false);
     }
@@ -126,7 +138,10 @@ function Customers() {
 
       await fetchCustomers();
     } catch (error) {
-      console.error("Error saving customer:", error.response?.data || error);
+      console.error(
+        "Error saving customer:",
+        error.response?.data || error
+      );
 
       const errorMessage = error.response?.data
         ? JSON.stringify(error.response.data)
@@ -165,16 +180,223 @@ function Customers() {
 
         await fetchCustomers();
       } catch (error) {
-        console.error("Error deleting customer:", error.response?.data || error);
+        console.error(
+          "Error deleting customer:",
+          error.response?.data || error
+        );
+
         alert("Could not delete customer. Please try again.");
       }
     }
   };
 
   return (
-    <div className="products-page">
+    <div className="products-page customers-page">
+
+      <style>{`
+
+        /* =========================
+           CUSTOMERS - DARK MODE
+        ========================= */
+
+        .app.dark-mode .customers-page {
+          background: #111c17;
+          color: #e5eee7;
+        }
+
+        /* Page heading */
+
+        .app.dark-mode .customers-page .products-heading h1 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .customers-page .products-heading p {
+          color: #a5b5a9;
+        }
+
+        /* Summary cards */
+
+        .app.dark-mode .customers-page .product-summary-card {
+          background: #1d2c23;
+          border-color: #34483b;
+          box-shadow: none;
+        }
+
+        .app.dark-mode .customers-page .product-summary-card span {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .customers-page .product-summary-card h2 {
+          color: #e5eee7;
+        }
+
+        /* Customer table panel */
+
+        .app.dark-mode .customers-page .products-table-panel {
+          background: #1d2c23;
+          border-color: #34483b;
+          box-shadow: none;
+        }
+
+        .app.dark-mode .customers-page .products-table-heading h3 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .customers-page .products-table-heading p {
+          color: #a5b5a9;
+        }
+
+        /* Search field */
+
+        .app.dark-mode .customers-page .product-search {
+          background: #142019;
+          border-color: #405647;
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .customers-page .product-search input {
+          background: transparent;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .customers-page .product-search input::placeholder {
+          color: #829488;
+        }
+
+        /* Table */
+
+        .app.dark-mode .customers-page .products-table {
+          background: #1d2c23;
+          color: #d0ddd2;
+        }
+
+        .app.dark-mode .customers-page .products-table thead th {
+          background: #142019;
+          color: #a5b5a9;
+          border-bottom-color: #34483b;
+        }
+
+        .app.dark-mode .customers-page .products-table tbody td {
+          color: #c5d3c9;
+          border-bottom-color: #34483b;
+        }
+
+        /* Important: Customer names must be readable */
+
+        .app.dark-mode .customers-page .products-table .product-name {
+          color: #e5eee7 !important;
+          font-weight: 600;
+        }
+
+        .app.dark-mode .customers-page .products-table tbody tr:hover {
+          background: #263b2e;
+        }
+
+        /* Action buttons */
+
+        .app.dark-mode .customers-page .product-actions button {
+          background: #294536;
+          color: #a9d8b5;
+          border-color: #405647;
+        }
+
+        .app.dark-mode .customers-page .product-actions button:hover {
+          background: #355a42;
+          color: #ffffff;
+        }
+
+        /* Add Customer button */
+
+        .app.dark-mode .customers-page .add-product-btn {
+          background: #176b45;
+          color: #ffffff;
+        }
+
+        .app.dark-mode .customers-page .add-product-btn:hover {
+          background: #218557;
+        }
+
+        /* Modal */
+
+        .app.dark-mode .customers-page .product-modal {
+          background: #1d2c23;
+          border: 1px solid #405647;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .customers-page .modal-heading {
+          border-bottom-color: #34483b;
+        }
+
+        .app.dark-mode .customers-page .modal-heading h2 {
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .customers-page .modal-heading p {
+          color: #a5b5a9;
+        }
+
+        .app.dark-mode .customers-page .close-modal {
+          color: #a5b5a9;
+          background: #294536;
+        }
+
+        .app.dark-mode .customers-page .close-modal:hover {
+          background: #355a42;
+          color: #ffffff;
+        }
+
+        .app.dark-mode .customers-page .product-modal form label {
+          color: #c5d3c9;
+        }
+
+        .app.dark-mode .customers-page .product-modal form input,
+        .app.dark-mode .customers-page .product-modal form select {
+          background: #142019;
+          border-color: #405647;
+          color: #e5eee7;
+        }
+
+        .app.dark-mode .customers-page .product-modal form input::placeholder {
+          color: #829488;
+        }
+
+        .app.dark-mode .customers-page .product-modal form select option {
+          background: #1d2c23;
+          color: #e5eee7;
+        }
+
+        /* Modal buttons */
+
+        .app.dark-mode .customers-page .cancel-btn {
+          background: #34483b;
+          color: #e5eee7;
+          border-color: #405647;
+        }
+
+        .app.dark-mode .customers-page .cancel-btn:hover {
+          background: #405647;
+        }
+
+        .app.dark-mode .customers-page .save-btn {
+          background: #176b45;
+          color: #ffffff;
+        }
+
+        .app.dark-mode .customers-page .save-btn:hover {
+          background: #218557;
+        }
+
+        /* Loading and empty messages */
+
+        .app.dark-mode .customers-page .products-table tbody td[colspan] {
+          color: #a5b5a9;
+        }
+
+      `}</style>
 
       {/* Page Heading */}
+
       <div className="products-heading">
         <div>
           <h1>Customers</h1>
@@ -182,12 +404,15 @@ function Customers() {
         </div>
 
         <button className="add-product-btn" onClick={openAddForm}>
-          <Plus size={18} /> Add Customer
+          <Plus size={18} />
+          Add Customer
         </button>
       </div>
 
       {/* Summary Cards */}
+
       <div className="product-summary">
+
         <div className="product-summary-card">
           <span>Total Customers</span>
           <h2>{customers.length}</h2>
@@ -213,10 +438,13 @@ function Customers() {
             {customers.filter((c) => c.type === "Retailer").length}
           </h2>
         </div>
+
       </div>
 
       {/* Customer Table */}
+
       <div className="products-table-panel">
+
         <div className="products-table-heading">
           <div>
             <h3>Customer List</h3>
@@ -235,7 +463,9 @@ function Customers() {
         </div>
 
         <div className="table-wrapper">
+
           <table className="products-table">
+
             <thead>
               <tr>
                 <th>Customer ID</th>
@@ -248,11 +478,15 @@ function Customers() {
             </thead>
 
             <tbody>
+
               {loading ? (
                 <tr>
                   <td
                     colSpan="6"
-                    style={{ textAlign: "center", padding: "30px" }}
+                    style={{
+                      textAlign: "center",
+                      padding: "30px"
+                    }}
                   >
                     Loading customers...
                   </td>
@@ -261,6 +495,7 @@ function Customers() {
                 <>
                   {filteredCustomers.map((customer) => (
                     <tr key={customer.id}>
+
                       <td>{customer.customer_id}</td>
 
                       <td className="product-name">
@@ -268,11 +503,14 @@ function Customers() {
                       </td>
 
                       <td>{customer.type}</td>
+
                       <td>{customer.phone}</td>
+
                       <td>{customer.location}</td>
 
                       <td>
                         <div className="product-actions">
+
                           <button
                             onClick={() => handleEdit(customer)}
                             aria-label="Edit customer"
@@ -286,8 +524,10 @@ function Customers() {
                           >
                             <Trash2 size={16} />
                           </button>
+
                         </div>
                       </td>
+
                     </tr>
                   ))}
 
@@ -297,7 +537,7 @@ function Customers() {
                         colSpan="6"
                         style={{
                           textAlign: "center",
-                          padding: "30px",
+                          padding: "30px"
                         }}
                       >
                         No customers found.
@@ -306,14 +546,20 @@ function Customers() {
                   )}
                 </>
               )}
+
             </tbody>
+
           </table>
+
         </div>
+
       </div>
 
       {/* Add/Edit Customer Modal */}
+
       {showForm && (
         <div className="modal-overlay">
+
           <div className="product-modal">
 
             <div className="modal-heading">
@@ -328,12 +574,14 @@ function Customers() {
               <button
                 className="close-modal"
                 onClick={() => setShowForm(false)}
+                aria-label="Close customer form"
               >
                 <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit}>
+
               <label>Customer Name</label>
 
               <input
@@ -394,6 +642,7 @@ function Customers() {
               />
 
               <div className="modal-actions">
+
                 <button
                   type="button"
                   className="cancel-btn"
@@ -402,13 +651,19 @@ function Customers() {
                   Cancel
                 </button>
 
-                <button type="submit" className="save-btn">
+                <button
+                  type="submit"
+                  className="save-btn"
+                >
                   {editingId ? "Update Customer" : "Save Customer"}
                 </button>
+
               </div>
+
             </form>
 
           </div>
+
         </div>
       )}
 

@@ -5,7 +5,7 @@ import "./Auth.css";
 
 const API_URL = "http://127.0.0.1:8000/api";
 
-function Auth({ onLoginSuccess }) {
+function Auth({ onLoginSuccess, darkMode = false }) {
   const [isRegister, setIsRegister] = useState(false);
 
   const [username, setUsername] = useState("");
@@ -101,7 +101,7 @@ function Auth({ onLoginSuccess }) {
   };
 
   return (
-    <div className="auth-page">
+    <div className={`auth-page ${darkMode ? "auth-dark" : "auth-light"}`}>
       <div className="auth-card">
 
         <div className="auth-brand">
