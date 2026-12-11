@@ -9,7 +9,7 @@ import {
   X
 } from "lucide-react";
 
-const API_URL = "http://127.0.0.1:8000/api/customers/";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api"}/customers/`;
 
 // Attach JWT access token to authenticated API requests
 const getAuthConfig = () => ({

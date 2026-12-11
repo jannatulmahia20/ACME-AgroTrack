@@ -18,9 +18,10 @@ import {
   Tag,
 } from "lucide-react";
 
-const PRODUCTS_API = "http://127.0.0.1:8000/api/products/";
-const TRANSACTIONS_API =
-  "http://127.0.0.1:8000/api/inventory-transactions/";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
+
+const PRODUCTS_API = `${API_BASE_URL}/products/`;
+const TRANSACTIONS_API = `${API_BASE_URL}/inventory-transactions/`;
 
 // JWT authentication configuration
 const getAuthConfig = () => ({

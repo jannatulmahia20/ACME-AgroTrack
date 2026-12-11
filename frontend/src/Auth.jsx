@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Sprout, Lock, Mail, User, ArrowRight } from "lucide-react";
 import "./Auth.css";
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 
 function Auth({ onLoginSuccess, darkMode = false }) {
   const [isRegister, setIsRegister] = useState(false);
