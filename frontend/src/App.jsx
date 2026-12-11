@@ -260,7 +260,7 @@ function App() {
         <header className="topbar">
 
           <div>
-            <h2>{activePage}</h2>
+            
             <p>Welcome back! Here's what's happening today.</p>
           </div>
 
