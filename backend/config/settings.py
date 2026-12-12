@@ -79,6 +79,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database - PostgreSQL
+
+# Database - PostgreSQL
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -88,10 +90,11 @@ DATABASES = {
         'HOST': config('DB_HOST', default='127.0.0.1'),
         'PORT': config('DB_PORT', default='5432'),
         'OPTIONS': {
-    'sslmode': 'require',
-},
+            'sslmode': config('DB_SSLMODE', default='require'),
+        },
     }
 }
+
 
 
 # Password validation
@@ -164,7 +167,7 @@ REST_FRAMEWORK = {
 
 # JWT Settings
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=2),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
 }
 

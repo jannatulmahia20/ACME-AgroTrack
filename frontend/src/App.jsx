@@ -1,6 +1,6 @@
 
 import "./App.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 import Dashboard from "./Dashboard";
 import Products from "./Products";
@@ -29,12 +29,30 @@ import {
   Moon
 } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api"
+).replace(/\/$/, "");
+
+const getAuthConfig = () => ({
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+  },
+});
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [currentView, setCurrentView] = useState("checking");
   const [currentUser, setCurrentUser] = useState(null);
+
+  // Dashboard utility panels
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Real records used by global search and notifications
+  const [productsData, setProductsData] = useState([]);
+  const [customersData, setCustomersData] = useState([]);
+  const [ordersData, setOrdersData] = useState([]);
 
   // Restore saved theme preference
   const [darkMode, setDarkMode] = useState(
@@ -48,6 +66,192 @@ function App() {
       localStorage.setItem("acme_dark_mode", String(newMode));
       return newMode;
     });
+  };
+
+  // Load records for dashboard search and notifications
+  const fetchDashboardData = async () => {
+    const config = getAuthConfig();
+
+    try {
+      const [productsResult, customersResult, ordersResult] =
+        await Promise.allSettled([
+          fetch(`${API_URL}/products/`, config),
+          fetch(`${API_URL}/customers/`, config),
+          fetch(`${API_URL}/sales-orders/`, config),
+        ]);
+
+      const readResponse = async (result) => {
+        if (result.status !== "fulfilled" || !result.value.ok) {
+          return [];
+        }
+
+        try {
+          const data = await result.value.json();
+          return Array.isArray(data) ? data : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const [products, customers, orders] = await Promise.all([
+        readResponse(productsResult),
+        readResponse(customersResult),
+        readResponse(ordersResult),
+      ]);
+
+      setProductsData(products);
+      setCustomersData(customers);
+      setOrdersData(orders);
+
+    } catch (error) {
+      console.error("Dashboard data loading error:", error);
+    }
+  };
+
+  // Load dashboard data after login/session restoration
+  useEffect(() => {
+    if (currentView === "dashboard") {
+      fetchDashboardData();
+    }
+  }, [currentView]);
+
+  // Global search results
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    if (!query) return [];
+
+    const results = [];
+
+    // Search products
+    productsData.forEach((product) => {
+      const searchableText = [
+        product.name,
+        product.product_id,
+        product.category,
+        product.price,
+        product.stock,
+      ].join(" ").toLowerCase();
+
+      if (searchableText.includes(query)) {
+        results.push({
+          id: `product-${product.id}`,
+          title: product.name,
+          subtitle: `Product ID: ${product.product_id || product.id} · ${product.category || "Product"}`,
+          page: "Products",
+        });
+      }
+    });
+
+    // Search customers
+    customersData.forEach((customer) => {
+      const searchableText = [
+        customer.name,
+        customer.customer_id,
+        customer.phone,
+        customer.location,
+        customer.type,
+      ].join(" ").toLowerCase();
+
+      if (searchableText.includes(query)) {
+        results.push({
+          id: `customer-${customer.id}`,
+          title: customer.name,
+          subtitle: `${customer.customer_id || "Customer"} · ${customer.phone || ""}`,
+          page: "Customers",
+        });
+      }
+    });
+
+    // Search sales orders
+    ordersData.forEach((order) => {
+      const searchableText = [
+        order.order_id,
+        order.customer_name,
+        order.status,
+        order.total_amount,
+      ].join(" ").toLowerCase();
+
+      if (searchableText.includes(query)) {
+        results.push({
+          id: `order-${order.id}`,
+          title: order.order_id,
+          subtitle: `${order.customer_name || "Customer"} · ${order.status || "Order"}`,
+          page: "Sales Orders",
+        });
+      }
+    });
+
+    return results.slice(0, 20);
+  }, [searchQuery, productsData, customersData, ordersData]);
+
+  // Create notifications from actual database records
+  const notifications = useMemo(() => {
+    const alerts = [];
+
+    // Out-of-stock and low-stock alerts
+    productsData.forEach((product) => {
+      const quantity = Number(product.stock ?? 0);
+
+      if (quantity <= 0) {
+        alerts.push({
+          id: `stock-${product.id}`,
+          title: "Product out of stock",
+          message: `${product.name} is currently out of stock.`,
+          time: "Inventory alert",
+        });
+      } else if (quantity <= 10) {
+        alerts.push({
+          id: `low-stock-${product.id}`,
+          title: "Low stock warning",
+          message: `${product.name} has only ${quantity} units remaining.`,
+          time: "Inventory alert",
+        });
+      }
+    });
+
+    // Recent sales order alerts
+    const recentOrders = [...ordersData]
+      .sort((a, b) => {
+        return (
+          new Date(b.order_date || 0).getTime() -
+          new Date(a.order_date || 0).getTime()
+        );
+      })
+      .slice(0, 5);
+
+    recentOrders.forEach((order) => {
+      alerts.push({
+        id: `order-${order.id}`,
+        title: "Sales order recorded",
+        message: `${order.order_id} · ${order.customer_name || "Customer"} · ${order.status || "Pending"}`,
+        time: "Sales update",
+      });
+    });
+
+    return alerts;
+  }, [productsData, ordersData]);
+
+  // Open global search
+  const openSearch = () => {
+    setSearchOpen(true);
+    setNotificationsOpen(false);
+    setSearchQuery("");
+    fetchDashboardData();
+  };
+
+  // Open notifications
+  const openNotifications = () => {
+    setNotificationsOpen(true);
+    setSearchOpen(false);
+    fetchDashboardData();
+  };
+
+  // Navigate and close dashboard panels
+  const handleNavigate = (page) => {
+    setActivePage(page);
+    setSearchOpen(false);
+    setNotificationsOpen(false);
   };
 
   // Restore login session after refreshing the browser
@@ -121,21 +325,26 @@ function App() {
     restoreSession();
   }, []);
 
+  // Handle successful login
   const handleLoginSuccess = (profile) => {
     setCurrentUser(profile);
     setActivePage("Dashboard");
     setCurrentView("dashboard");
   };
 
+  // Handle logout
   const handleLogout = () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
 
     setCurrentUser(null);
     setActivePage("Dashboard");
+    setSearchOpen(false);
+    setNotificationsOpen(false);
     setCurrentView("landing");
   };
 
+  // Session checking screen
   if (currentView === "checking") {
     return (
       <div style={{ padding: "40px", textAlign: "center" }}>
@@ -144,6 +353,7 @@ function App() {
     );
   }
 
+  // Landing page
   if (currentView === "landing") {
     return (
       <Landing
@@ -153,12 +363,13 @@ function App() {
     );
   }
 
+  // Login and registration page
   if (currentView === "auth") {
     return (
       <Auth
-  onLoginSuccess={handleLoginSuccess}
-  darkMode={darkMode}
-/>
+        onLoginSuccess={handleLoginSuccess}
+        darkMode={darkMode}
+      />
     );
   }
 
@@ -181,7 +392,7 @@ function App() {
         <nav>
           <a
             className={`nav-item ${activePage === "Dashboard" ? "active" : ""}`}
-            onClick={() => setActivePage("Dashboard")}
+            onClick={() => handleNavigate("Dashboard")}
           >
             <LayoutDashboard size={19} />
             Dashboard
@@ -189,7 +400,7 @@ function App() {
 
           <a
             className={`nav-item ${activePage === "Products" ? "active" : ""}`}
-            onClick={() => setActivePage("Products")}
+            onClick={() => handleNavigate("Products")}
           >
             <Package size={19} />
             Products
@@ -197,7 +408,7 @@ function App() {
 
           <a
             className={`nav-item ${activePage === "Customers" ? "active" : ""}`}
-            onClick={() => setActivePage("Customers")}
+            onClick={() => handleNavigate("Customers")}
           >
             <Users size={19} />
             Customers
@@ -205,7 +416,7 @@ function App() {
 
           <a
             className={`nav-item ${activePage === "Sales Orders" ? "active" : ""}`}
-            onClick={() => setActivePage("Sales Orders")}
+            onClick={() => handleNavigate("Sales Orders")}
           >
             <ShoppingCart size={19} />
             Sales Orders
@@ -213,7 +424,7 @@ function App() {
 
           <a
             className={`nav-item ${activePage === "Inventory" ? "active" : ""}`}
-            onClick={() => setActivePage("Inventory")}
+            onClick={() => handleNavigate("Inventory")}
           >
             <Warehouse size={19} />
             Inventory
@@ -221,7 +432,7 @@ function App() {
 
           <a
             className={`nav-item ${activePage === "Regions" ? "active" : ""}`}
-            onClick={() => setActivePage("Regions")}
+            onClick={() => handleNavigate("Regions")}
           >
             <MapPin size={19} />
             Regions
@@ -229,7 +440,7 @@ function App() {
 
           <a
             className={`nav-item ${activePage === "Reports" ? "active" : ""}`}
-            onClick={() => setActivePage("Reports")}
+            onClick={() => handleNavigate("Reports")}
           >
             <BarChart3 size={19} />
             Reports
@@ -241,11 +452,22 @@ function App() {
 
           <a
             className={`nav-item ${activePage === "Settings" ? "active" : ""}`}
-            onClick={() => setActivePage("Settings")}
+            onClick={() => handleNavigate("Settings")}
           >
             <SettingsIcon size={19} />
             Settings
           </a>
+
+          {/* Logout Button */}
+          <button
+            type="button"
+            className="nav-item sidebar-logout"
+            onClick={handleLogout}
+            title="Logout"
+          >
+            <LogOut size={19} />
+            <span>Logout</span>
+          </button>
 
           <p>ACME AgroTrack v1.0</p>
 
@@ -259,32 +481,50 @@ function App() {
         {/* Topbar */}
         <header className="topbar">
 
-          <div>
-            
-            <p>Welcome back! Here's what's happening today.</p>
+          <div className="topbar-welcome">
+            {activePage === "Dashboard" && (
+              <p>Welcome back! Here's what's happening today.</p>
+            )}
           </div>
 
           <div className="topbar-actions">
 
-          {activePage === "Dashboard" && (
-  <button
-    className="icon-button"
-    onClick={handleThemeToggle}
-    title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-    aria-label={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-  >
-    {darkMode ? <Sun size={19} /> : <Moon size={19} />}
-  </button>
-)}
+            {/* Dashboard-only actions */}
+            {activePage === "Dashboard" && (
+              <>
+                {/* Dark Mode Toggle */}
+                <button
+                  className="icon-button"
+                  onClick={handleThemeToggle}
+                  title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                  aria-label={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                >
+                  {darkMode ? <Sun size={19} /> : <Moon size={19} />}
+                </button>
 
-            <button className="icon-button">
-              <Search size={19} />
-            </button>
+                {/* Search */}
+                <button
+                  className={`icon-button ${searchOpen ? "active" : ""}`}
+                  onClick={openSearch}
+                  title="Search"
+                  aria-label="Search"
+                >
+                  <Search size={19} />
+                </button>
 
-            <button className="icon-button">
-              <Bell size={19} />
-            </button>
+                {/* Notifications */}
+                <button
+                  className={`icon-button ${notificationsOpen ? "active" : ""}`}
+                  onClick={openNotifications}
+                  title="Notifications"
+                  aria-label="Notifications"
+                >
+                  <Bell size={19} />
+                </button>
+              </>
+            )}
 
+            {/* User Profile */}
             <div className="profile">
               <div className="avatar">
                 {currentUser?.username?.charAt(0).toUpperCase() || "U"}
@@ -294,15 +534,6 @@ function App() {
                 <strong>{currentUser?.username || "User"}</strong>
                 <span>Administrator</span>
               </div>
-
-              <button
-                className="icon-button"
-                onClick={handleLogout}
-                title="Log out"
-                aria-label="Log out"
-              >
-                <LogOut size={19} />
-              </button>
             </div>
 
           </div>
@@ -312,7 +543,17 @@ function App() {
         {/* Dynamic Page Content */}
         {activePage === "Dashboard" ? (
 
-          <Dashboard onNavigate={setActivePage} />
+          <Dashboard
+            onNavigate={handleNavigate}
+            searchOpen={searchOpen}
+            onCloseSearch={() => setSearchOpen(false)}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            searchResults={searchResults}
+            notificationsOpen={notificationsOpen}
+            onCloseNotifications={() => setNotificationsOpen(false)}
+            notifications={notifications}
+          />
 
         ) : activePage === "Products" ? (
 

@@ -272,6 +272,561 @@ function SalesOrders() {
     <div className="products-page sales-orders-page">
 
       <style>{`
+
+/* =========================================
+MODERN SALES ORDERS DESIGN
+========================================= */
+
+.sales-orders-page {
+width: 100%;
+color: #24352a;
+}
+
+.sales-orders-page .products-heading {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 20px;
+margin-bottom: 27px;
+}
+
+.sales-orders-page .products-heading h1 {
+color: #20382a;
+font-size: 27px;
+font-weight: 750;
+letter-spacing: -0.6px;
+}
+
+.sales-orders-page .products-heading p {
+color: #829087;
+font-size: 13px;
+}
+
+.sales-orders-page .add-product-btn {
+min-height: 43px;
+padding: 0 18px;
+border: none;
+border-radius: 9px;
+background: #167347;
+color: white;
+font-size: 13px;
+font-weight: 650;
+transition: 0.2s ease;
+}
+
+.sales-orders-page .add-product-btn:hover {
+background: #105b38;
+transform: translateY(-1px);
+box-shadow: 0 5px 13px rgba(22, 115, 71, 0.18);
+}
+
+.sales-orders-page .product-summary {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 16px;
+margin-bottom: 23px;
+}
+
+.sales-orders-page .product-summary-card {
+padding: 20px;
+border: 1px solid #e8eee9;
+border-radius: 13px;
+background: #fff;
+box-shadow: 0 2px 9px rgba(28, 53, 36, 0.035);
+transition: 0.2s ease;
+}
+
+.sales-orders-page .product-summary-card:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 16px rgba(28, 53, 36, 0.07);
+}
+
+.sales-orders-page .product-summary-card span {
+color: #78877e;
+font-size: 12px;
+font-weight: 550;
+}
+
+.sales-orders-page .product-summary-card h2 {
+margin: 13px 0 0;
+color: #25382c;
+font-size: 28px;
+font-weight: 750;
+}
+
+.sales-orders-page .products-table-panel {
+overflow: hidden;
+border: 1px solid #e8eee9;
+border-radius: 13px;
+background: #fff;
+box-shadow: 0 2px 9px rgba(28, 53, 36, 0.035);
+}
+
+.sales-orders-page .products-table-heading {
+padding: 20px 22px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 15px;
+border-bottom: 1px solid #edf1ed;
+}
+
+.sales-orders-page .products-table-heading h3 {
+color: #293d30;
+font-size: 15px;
+font-weight: 700;
+}
+
+.sales-orders-page .products-table-heading p {
+color: #97a39b;
+font-size: 11px;
+}
+
+.sales-orders-page .product-search {
+height: 41px;
+width: 280px;
+padding: 0 12px;
+display: flex;
+align-items: center;
+gap: 9px;
+border: 1px solid #e3eae4;
+border-radius: 8px;
+background: #fbfcfb;
+color: #87958b;
+}
+
+.sales-orders-page .product-search:focus-within {
+border-color: #69a987;
+box-shadow: 0 0 0 3px rgba(22, 115, 71, 0.08);
+}
+
+.sales-orders-page .product-search input {
+width: 100%;
+min-width: 0;
+border: none;
+outline: none;
+background: transparent;
+color: #304337;
+font-size: 12px;
+}
+
+.sales-orders-page .product-search input::placeholder {
+color: #a4afa7;
+}
+
+.sales-orders-page .table-wrapper {
+width: 100%;
+overflow-x: auto;
+}
+
+.sales-orders-page .products-table {
+width: 100%;
+min-width: 800px;
+border-collapse: collapse;
+}
+
+.sales-orders-page .products-table thead th {
+padding: 15px 18px;
+background: #f8faf8;
+color: #7d8c82;
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 0.45px;
+text-transform: uppercase;
+white-space: nowrap;
+}
+
+.sales-orders-page .products-table tbody td {
+padding: 16px 18px;
+border-bottom: 1px solid #eff2ef;
+color: #596a5f;
+font-size: 12px;
+vertical-align: middle;
+}
+
+.sales-orders-page .products-table tbody tr:last-child td {
+border-bottom: none;
+}
+
+.sales-orders-page .products-table tbody tr:hover {
+background: #fbfdfb;
+}
+
+.sales-orders-page .products-table td.product-name {
+color: #304437;
+font-weight: 650;
+}
+
+.sales-orders-page .stock-status {
+display: inline-flex;
+align-items: center;
+padding: 6px 10px;
+border-radius: 20px;
+font-size: 10px;
+font-weight: 650;
+white-space: nowrap;
+}
+
+.sales-orders-page .stock-status.pending {
+background: #fff4df;
+color: #b7791f;
+}
+
+.sales-orders-page .stock-status.processing {
+background: #eaf2ff;
+color: #3972b9;
+}
+
+.sales-orders-page .stock-status.delivered {
+background: #e7f6ec;
+color: #18804c;
+}
+
+.sales-orders-page .stock-status.cancelled {
+background: #fff0f0;
+color: #c54d4d;
+}
+
+.sales-orders-page .product-actions {
+display: flex;
+align-items: center;
+gap: 7px;
+}
+
+.sales-orders-page .product-actions button {
+width: 31px;
+height: 31px;
+display: grid;
+place-items: center;
+border: 1px solid #e6ece7;
+border-radius: 8px;
+background: #fff;
+color: #718176;
+cursor: pointer;
+transition: 0.2s ease;
+}
+
+.sales-orders-page .product-actions button:first-child:hover {
+color: #167347;
+border-color: #b9ddc7;
+background: #edf8f0;
+}
+
+.sales-orders-page .product-actions button:last-child:hover {
+color: #d34e4e;
+border-color: #f0c5c5;
+background: #fff0f0;
+}
+
+/* Order Modal */
+
+.sales-orders-page .sales-order-modal {
+width: 100%;
+max-width: 650px;
+max-height: 90vh;
+overflow-y: auto;
+border-radius: 16px;
+background: #fff;
+box-shadow: 0 20px 65px rgba(0, 0, 0, 0.2);
+}
+
+.sales-orders-page .sales-order-modal .modal-heading {
+padding: 22px 24px;
+border-bottom: 1px solid #edf1ed;
+}
+
+.sales-orders-page .sales-order-modal .modal-heading h2 {
+color: #263a2d;
+font-size: 19px;
+}
+
+.sales-orders-page .sales-order-modal .modal-heading p {
+color: #92a097;
+font-size: 11px;
+}
+
+.sales-orders-page .sales-order-modal form {
+padding: 22px 24px 24px;
+}
+
+.sales-orders-page .sales-order-modal form > label,
+.sales-orders-page .order-item-fields label {
+display: block;
+margin-bottom: 7px;
+color: #45584b;
+font-size: 12px;
+font-weight: 650;
+}
+
+.sales-orders-page .sales-order-modal input,
+.sales-orders-page .sales-order-modal select {
+min-height: 42px;
+padding: 0 12px;
+border: 1px solid #e0e8e1;
+border-radius: 8px;
+outline: none;
+background: #fbfcfb;
+color: #304337;
+font-size: 12px;
+}
+
+.sales-orders-page .sales-order-modal input:focus,
+.sales-orders-page .sales-order-modal select:focus {
+border-color: #69a987;
+box-shadow: 0 0 0 3px rgba(22, 115, 71, 0.08);
+}
+
+.sales-orders-page .order-items-heading {
+margin: 23px 0 13px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+
+.sales-orders-page .order-items-heading label {
+color: #34483a;
+font-size: 13px;
+font-weight: 700;
+}
+
+.sales-orders-page .add-item-btn {
+padding: 8px 12px;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+border: 1px solid #cce5d4;
+border-radius: 8px;
+background: #edf8f0;
+color: #167347;
+font-size: 11px;
+font-weight: 650;
+cursor: pointer;
+}
+
+.sales-orders-page .order-item-row {
+margin-bottom: 12px;
+padding: 13px;
+display: grid;
+grid-template-columns: 2fr 1fr 1.2fr 34px;
+align-items: end;
+gap: 10px;
+border: 1px solid #e8eee9;
+border-radius: 10px;
+background: #fbfdfb;
+}
+
+.sales-orders-page .order-item-fields {
+min-width: 0;
+display: flex;
+flex-direction: column;
+}
+
+.sales-orders-page .order-item-fields input,
+.sales-orders-page .order-item-fields select {
+width: 100%;
+min-width: 0;
+}
+
+.sales-orders-page .remove-item-btn {
+width: 33px;
+height: 40px;
+display: grid;
+place-items: center;
+border: 1px solid #f0d0d0;
+border-radius: 8px;
+background: #fff2f2;
+color: #cc5050;
+cursor: pointer;
+}
+
+.sales-orders-page .remove-item-btn:disabled {
+opacity: 0.4;
+cursor: not-allowed;
+}
+
+.sales-orders-page .order-total {
+margin: 17px 0 20px;
+padding: 16px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+border: 1px solid #dceee2;
+border-radius: 10px;
+background: #eff8f1;
+color: #506657;
+font-size: 13px;
+}
+
+.sales-orders-page .order-total strong {
+color: #167347;
+font-size: 20px;
+font-weight: 750;
+}
+
+.sales-orders-page .sales-order-modal .modal-actions {
+margin-top: 22px;
+display: flex;
+justify-content: flex-end;
+gap: 10px;
+}
+
+.sales-orders-page .sales-order-modal .cancel-btn,
+.sales-orders-page .sales-order-modal .save-btn {
+min-width: 110px;
+min-height: 41px;
+border-radius: 8px;
+font-size: 12px;
+font-weight: 650;
+}
+
+.sales-orders-page .sales-order-modal .cancel-btn {
+border: 1px solid #e1e8e2;
+background: white;
+color: #68776d;
+}
+
+.sales-orders-page .sales-order-modal .save-btn {
+border: none;
+background: #167347;
+color: white;
+}
+
+.sales-orders-page .sales-order-modal .save-btn:hover {
+background: #105b38;
+}
+
+/* Dark Mode */
+
+.app.dark-mode .sales-orders-page .products-heading h1,
+.app.dark-mode .sales-orders-page .products-table-heading h3,
+.app.dark-mode .sales-orders-page .product-summary-card h2 {
+color: #e5eee7 !important;
+}
+
+.app.dark-mode .sales-orders-page .products-table-panel,
+.app.dark-mode .sales-orders-page .product-summary-card {
+background: #1d2c23 !important;
+border-color: #34483b !important;
+box-shadow: none;
+}
+
+.app.dark-mode .sales-orders-page .products-table thead th {
+background: #142019 !important;
+color: #a5b5a9 !important;
+}
+
+.app.dark-mode .sales-orders-page .products-table tbody td {
+color: #c5d3c9 !important;
+border-color: #34483b !important;
+}
+
+.app.dark-mode .sales-orders-page .products-table tbody tr:hover {
+background: #263b2e !important;
+}
+
+.app.dark-mode .sales-orders-page .products-table td.product-name {
+color: #a9d9b5 !important;
+}
+
+.app.dark-mode .sales-orders-page .sales-order-modal {
+background: #1d2c23 !important;
+border: 1px solid #405647;
+}
+
+.app.dark-mode .sales-orders-page .sales-order-modal .modal-heading h2,
+.app.dark-mode .sales-orders-page .sales-order-modal label {
+color: #e5eee7 !important;
+}
+
+.app.dark-mode .sales-orders-page .sales-order-modal input,
+.app.dark-mode .sales-orders-page .sales-order-modal select {
+background: #142019 !important;
+border-color: #405647 !important;
+color: #e5eee7 !important;
+}
+
+.app.dark-mode .sales-orders-page .order-item-row {
+background: #142019;
+border-color: #405647;
+}
+
+.app.dark-mode .sales-orders-page .order-total {
+background: #263b2e !important;
+border-color: #405647 !important;
+color: #dce9df !important;
+}
+
+.app.dark-mode .sales-orders-page .order-total strong {
+color: #a9d9b5 !important;
+}
+
+.app.dark-mode .sales-orders-page .sales-order-modal .cancel-btn {
+background: #294536;
+color: #e5eee7;
+border-color: #405647;
+}
+
+.app.dark-mode .sales-orders-page .add-item-btn {
+background: #294536;
+color: #a9d8b5;
+border-color: #405647;
+}
+
+.app.dark-mode .sales-orders-page .product-search {
+background: #142019 !important;
+border-color: #405647 !important;
+}
+
+.app.dark-mode .sales-orders-page .product-search input {
+color: #e5eee7 !important;
+}
+
+@media (max-width: 900px) {
+.sales-orders-page .product-summary {
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+}
+
+@media (max-width: 650px) {
+.sales-orders-page .products-heading {
+ align-items: flex-start;
+ flex-direction: column;
+}
+
+.sales-orders-page .add-product-btn {
+ width: 100%;
+}
+
+.sales-orders-page .products-table-heading {
+ align-items: flex-start;
+ flex-direction: column;
+ padding: 17px;
+}
+
+.sales-orders-page .product-search {
+ width: 100%;
+}
+
+.sales-orders-page .order-item-row {
+ grid-template-columns: 1fr 1fr;
+}
+
+.sales-orders-page .order-item-fields:first-child {
+ grid-column: 1 / -1;
+}
+
+.sales-orders-page .sales-order-modal form {
+ padding: 17px;
+}
+}
+
+@media (max-width: 380px) {
+.sales-orders-page .product-summary {
+ grid-template-columns: 1fr;
+}
+}
+
         /* Sales Orders Dark Mode */
 
         .app.dark-mode .sales-orders-page {
